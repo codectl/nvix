@@ -23,9 +23,25 @@ return {
       hl.Visual = { bg = "#3b4261" }
       hl.Search = { fg = c.bg, bg = c.yellow, bold = true }
       hl.CurSearch = { fg = c.bg, bg = c.orange, bold = true }
+      -- flash.nvim (s / S): theme ships hot-pink #ff007c labels
+      hl.FlashLabel = { fg = c.bg, bg = c.blue, bold = true }
+      hl.FlashMatch = { fg = c.blue, bold = true }
+      hl.FlashCurrent = { fg = c.bg, bg = c.yellow, bold = true }
+      hl.FlashBackdrop = { fg = c.fg_gutter }
+      -- inline diagnostics: colored text only, no tinted background
+      hl.DiagnosticVirtualTextError = { fg = c.error }
+      hl.DiagnosticVirtualTextWarn = { fg = c.warning }
+      hl.DiagnosticVirtualTextInfo = { fg = c.info }
+      hl.DiagnosticVirtualTextHint = { fg = c.hint }
+      hl.TroubleCount = { fg = c.comment, bold = true } -- diagnostics panel: item counts without pill background
       hl.IncSearch = { link = "CurSearch" }
       hl.MatchParen = { fg = c.orange, bg = "#3d59a1", bold = true }
       hl.WinSeparator = { fg = c.border }
+      -- winbar (glance preview header) and statusline: no bar background
+      hl.WinBar = { fg = c.fg_dark, bg = "NONE" }
+      hl.WinBarNC = { fg = c.fg_gutter, bg = "NONE" }
+      hl.StatusLine = { fg = c.fg_dark, bg = "NONE" }
+      hl.StatusLineNC = { fg = c.fg_gutter, bg = "NONE" }
       hl.FloatBorder = { fg = c.border }
       hl.FoldColumn = { fg = c.fg_gutter }
       hl.Folded = { fg = c.comment }
@@ -100,8 +116,8 @@ return {
       hl.GlanceListFilepath = { fg = c.comment }
       hl.TmuxerArrow = { fg = c.blue, bold = true }
       -- Alpha dashboard
-      hl.AlphaTagline = { fg = c.comment }
-      hl.AlphaHeader = { fg = c.blue, bold = true }
+      hl.AlphaTagline = { fg = "#d4915a" }
+      hl.AlphaHeader = { fg = "#d4915a", bold = true }
       hl.AlphaButtons = { fg = c.fg_dark }
       hl.AlphaShortcut = { fg = c.comment, bold = true }
       hl.AlphaFooter = { fg = c.comment }

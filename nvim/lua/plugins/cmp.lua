@@ -86,7 +86,6 @@ return {
         ghost_text = false,
       },
       sources = {
-        { name = "copilot",  priority = 1000 },
         { name = "nvim_lsp", priority = 900 },
         { name = "path",     priority = 700 },
         { name = "buffer",   priority = 500, keyword_length = 4, max_item_count = 10 },
@@ -95,7 +94,6 @@ return {
         format = function(entry, vim_item)
           vim_item.kind = string.format("%s %s", kind_icons[vim_item.kind], vim_item.kind)
           vim_item.menu = ({
-            copilot = "[Copilot]",
             nvim_lsp = "[LSP]",
             nvim_lua = "[Lua]",
             buffer = "[Buf]",

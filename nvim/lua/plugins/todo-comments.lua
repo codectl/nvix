@@ -27,8 +27,8 @@ return {
         TEST = { icon = "⏲ ", color = "test", alt = { "TESTING", "PASSED", "FAILED" } },
       },
       gui_style = {
-        fg = "NONE",
-        bg = "BOLD",
+        fg = "BOLD",
+        bg = "NONE",
       },
       merge_keywords = true,
       highlight = {
@@ -36,8 +36,7 @@ return {
         multiline_pattern = "^.",
         multiline_context = 10,
         before = "",
-        keyword = "wide",
-        after = "fg",
+        keyword = "fg",
         pattern = [[.*<(KEYWORDS)\s*:]],
         comments_only = true,
         max_line_len = 400,

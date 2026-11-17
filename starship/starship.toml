@@ -1,18 +1,18 @@
 [buf]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [c]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [conda]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [dart]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [directory]
 read_only = " "
@@ -21,7 +21,7 @@ style = "fg:#D3869B"
 
 [docker_context]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [elixir]
 symbol = " "
@@ -41,20 +41,20 @@ style = "fg:#BCBAA0"
 
 [golang]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 
 [guix_shell]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [haskell]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [haxe]
 symbol = "⌘ "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [hg_branch]
 symbol = " "
@@ -69,15 +69,15 @@ style = "fg:#BCBAA0"
 
 [java]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [julia]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [lua]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [memory_usage]
 symbol = " "
@@ -85,20 +85,20 @@ style = "fg:#BCBAA0"
 
 [meson]
 symbol = "喝 "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [nim]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [nix_shell]
 symbol = ""
 format = "via [$symbol nix]($style) "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [nodejs]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [os.symbols]
 Alpaquita = " "
@@ -146,43 +146,43 @@ disabled = true
 
 [pijul_channel]
 symbol = "🪺 "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [python]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [rlang]
 symbol = "ﳒ "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [ruby]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [rust]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 format = "[$symbol($version )]($style)"
 
 
 [scala]
 symbol = " "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [spack]
 symbol = "🅢 "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [azure]
 disabled = true
 format = '[ﴃ $subscription]($style) '
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 [terraform]
 format = "via [$symbol]($style) "
 symbol = "󱁢 "
-style = "fg:#D769A1"
+style = "fg:#D3869B"
 
 
 [cmd_duration]
