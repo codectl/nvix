@@ -39,9 +39,9 @@ return {
 
     -- Logo rows take the Omarchy logo's five bands, light to dark (AlphaHeader1..5),
     -- the "nix only" tagline AlphaTagline. The first row is only the tip of the
-    -- logo, so the light bands get one row each and the dark ones two, which
-    -- keeps the weight at the bottom like the painted logo.
-    local bands = { 1, 2, 3, 3, 4, 4, 5, 5 }
+    -- logo, so the lightest band takes it plus one full row, then one row each
+    -- for the two mid greens and two for the two dark ones: the painted proportions.
+    local bands = { 1, 1, 2, 3, 4, 4, 5, 5 }
     local rows, row = 0, 0
     for _, line in ipairs(dashboard.section.header.val) do
       if line:find("%S") and not line:find("nix only") then rows = rows + 1 end
