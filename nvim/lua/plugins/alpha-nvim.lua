@@ -38,7 +38,10 @@ return {
     })
 
     -- Logo rows take the Omarchy logo's five bands, light to dark (AlphaHeader1..5),
-    -- the "nix only" tagline AlphaTagline.
+    -- the "nix only" tagline AlphaTagline. The first row is only the tip of the
+    -- logo, so the light bands get one row each and the dark ones two, which
+    -- keeps the weight at the bottom like the painted logo.
+    local bands = { 1, 2, 3, 3, 4, 4, 5, 5 }
     local rows, row = 0, 0
     for _, line in ipairs(dashboard.section.header.val) do
       if line:find("%S") and not line:find("nix only") then rows = rows + 1 end
@@ -47,7 +50,8 @@ return {
       if line:find("nix only") then return { { "AlphaTagline", 0, -1 } } end
       if not line:find("%S") then return {} end
       row = row + 1
-      return { { "AlphaHeader" .. math.ceil(row * 5 / rows), 0, -1 } }
+      local band = rows == #bands and bands[row] or math.ceil(row * 5 / rows)
+      return { { "AlphaHeader" .. band, 0, -1 } }
     end, dashboard.section.header.val)
     dashboard.section.buttons.opts.hl = "AlphaButtons"
     dashboard.section.footer.opts.hl = "AlphaFooter"

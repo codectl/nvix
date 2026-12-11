@@ -137,13 +137,14 @@ return {
       hl.TmuxerArrow = { fg = c.blue, bold = true }
       -- Alpha dashboard
       -- The Omarchy boot/lock logo's five bands, light to dark; alpha-nvim.lua
-      -- paints the logo rows with them. The tagline takes the middle one.
-      hl.AlphaHeader1 = { fg = "#deeccb", bold = true }
-      hl.AlphaHeader2 = { fg = "#c2dc9f", bold = true }
-      hl.AlphaHeader3 = { fg = "#a8cd76", bold = true }
-      hl.AlphaHeader4 = { fg = "#6f8b4a", bold = true }
-      hl.AlphaHeader5 = { fg = "#404c2f", bold = true }
-      hl.AlphaTagline = { fg = "#a8cd76" }
+      -- paints the logo rows with them. Not bold: bold-is-bright terminals lift
+      -- the colours. The tagline sits apart from the logo in the muted text tone.
+      hl.AlphaHeader1 = { fg = "#deeccb" }
+      hl.AlphaHeader2 = { fg = "#c2dc9f" }
+      hl.AlphaHeader3 = { fg = "#a8cd76" }
+      hl.AlphaHeader4 = { fg = "#6f8b4a" }
+      hl.AlphaHeader5 = { fg = "#404c2f" }
+      hl.AlphaTagline = { fg = c.fg_dark }
       hl.AlphaButtons = { fg = c.fg_dark }
       hl.AlphaShortcut = { fg = c.comment, bold = true }
       hl.AlphaFooter = { fg = c.comment }
