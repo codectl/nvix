@@ -60,7 +60,10 @@ return {
             { "<C-a> o",          "Cycle through panes",       mode = { "n" }, description = "Tmux: cycle through panes" },
             { "<C-a> Up",         "Move to pane above",        mode = { "n" }, description = "Tmux: move to pane above" },
             { "<C-a> Down",       "Move to pane below",        mode = { "n" }, description = "Tmux: move to pane below" },
-            { "<C-a> Left/Right", "Switch tmux sessions",      mode = { "n" }, description = "Tmux: switch between sessions" },
+            { "<C-a> Left/Right",   "Move to pane left/right",   mode = { "n" }, description = "Tmux: move to pane left/right" },
+            { "<C-a> S-Left/Right", "Previous/next session",     mode = { "n" }, description = "Tmux: switch sessions" },
+            { "<C-a> S-Up/Down",    "Previous/next window",      mode = { "n" }, description = "Tmux: switch windows" },
+            { "<C-a> C-p/C-n",      "Previous/next window",      mode = { "n" }, description = "Tmux: switch windows (alt)" },
             { "<C-a> |",          "Split window vertically",   mode = { "n" }, description = "Tmux: vertical split" },
             { "<C-a> -",          "Split window horizontally", mode = { "n" }, description = "Tmux: horizontal split" },
             { "<C-a> z",          "Toggle zoom pane",          mode = { "n" }, description = "Tmux: toggle zoom current pane" },
@@ -79,6 +82,22 @@ return {
             { "<C-e>",          "Toggle expand/collapse everything",     description = "Tmuxer: toggle expand/collapse everything" },
             { "<C-d>",          "Kill selected session(s) or window(s)", description = "Tmuxer: kill selected entries" },
             { "<Tab>",          "Multi-select",                          description = "Tmuxer: multi-select" },
+          }
+        },
+        {
+          itemgroup = "Obsidian Pickers",
+          description = "Obsidian picker keybindings (reference)",
+          keymaps = {
+            { "<C-n>", "Next match in selected note",     description = "Obsidian search/tags: next match in preview" },
+            { "<C-p>", "Previous match in selected note", description = "Obsidian search/tags: previous match in preview" },
+            { "<C-f>", "Scroll preview down",             description = "Obsidian find/search/tags: scroll preview down" },
+            { "<C-b>", "Scroll preview up",               description = "Obsidian find/search/tags: scroll preview up" },
+            { "<CR>",  "Read/edit note in picker",        description = "Obsidian find/search/tags: read and edit in picker (Esc back, CR opens at cursor)" },
+            { ",l",    "Open note in right split",        description = "Obsidian reading mode: close picker, open note in right split" },
+            { ",h",    "Open note in left split",         description = "Obsidian reading mode: close picker, open note in left split" },
+            { "<C-o>", "Open note directly",              description = "Obsidian find/search/tags: open selected note directly" },
+            { "<C-z>", "Toggle full screen",              description = "Obsidian find/search/tags: toggle picker full screen (list or reading)" },
+            { "<C-d>", "Delete selected note",            description = "Obsidian find notes: delete selected note" },
           }
         }
       },

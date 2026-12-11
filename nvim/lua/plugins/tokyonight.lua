@@ -45,6 +45,8 @@ return {
       hl.FloatBorder = { fg = c.border }
       hl.FoldColumn = { fg = c.fg_gutter }
       hl.Folded = { fg = c.comment }
+      -- quickfix current entry: theme ships a bg_visual row; mark it with colored text only
+      hl.QuickFixLine = { fg = c.blue, bg = "NONE", bold = true }
       -- vimdiff (gitsigns diffthis / blame → commit): no row backgrounds; sign column + fold show the hunks
       hl.DiffAdd = { bg = "NONE" }
       hl.DiffDelete = { fg = c.fg_gutter, bg = "NONE" }
@@ -92,9 +94,27 @@ return {
       -- Terraform only gets extra captures via after/queries/terraform/highlights.scm.
       hl["@variable.builtin"] = { fg = c.magenta } -- self/this/var/local: theme red is too loud
       hl["@property"] = { fg = c.blue }          -- keys / attribute names being defined (bucket = ...)
+      hl.Function = { fg = c.cyan }              -- functions leave blue to the keys; light cyan also sits apart from type cyan-blue
+      hl["@tag.attribute"] = { link = "@property" }
       hl["@variable.member"] = { link = "@variable" } -- field access reads as a plain variable; theme teal disliked
       hl["@type.builtin"] = { fg = c.blue1 }     -- string/number/object(...): theme dims these, keep full type color
+      hl.String = { fg = "#f59a5f" }             -- theme green disliked; palette gold #e0af68 pushed well into orange, a touch softer than number orange #ff9e64
+      hl.Character = { link = "String" }
+      hl["@variable.parameter"] = { link = "@variable" } -- gave its yellow to strings; a parameter is a variable
+      hl["@module"] = { fg = c.fg_dark }         -- package/namespace prefix recedes; its cyan went to functions
+      hl["@label"] = { link = "@string.special" } -- yaml anchors/aliases, go labels: a name, and blue is the keys
+      hl["@string.documentation"] = { link = "@comment" } -- docstrings, terraform `description = "..."`: prose, not data
+      -- builtin / flavored variants keep their role's color instead of a second one
+      hl["@module.builtin"] = { link = "@module" }
+      hl["@function.builtin"] = { link = "@function" }
+      hl["@constant.builtin"] = { link = "@constant" }
+      hl["@variable.parameter.builtin"] = { link = "@variable.parameter" }
+      hl["@keyword.import"] = { link = "@keyword" }
+      hl["@lsp.type.interface"] = { link = "@type" }
+      hl["@lsp.typemod.type.defaultLibrary"] = { link = "@type.builtin" }
+      hl["@lsp.typemod.typeAlias.defaultLibrary"] = { link = "@type.builtin" }
       hl["@string.special"] = { fg = c.magenta } -- names-as-strings: terraform block labels, tags
+      hl["@property.yaml"] = { fg = c.fg }       -- yaml only: no blue keys; white keys, values keep the string gold
       -- completion menu (nvim-cmp): no background, selected row by color only
       hl.Pmenu = { bg = "NONE" }
       hl.PmenuSel = { fg = c.blue, bg = "NONE", bold = true }

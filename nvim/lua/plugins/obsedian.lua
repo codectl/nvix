@@ -1,41 +1,12 @@
-local function call_config(func_name, ...)
-  local ok, err = pcall(require("obsidian-config")[func_name], ...)
-  if not ok then
-    vim.notify("Obsidian error: " .. tostring(err), vim.log.levels.ERROR)
+-- Deferred call into the module `config` registers as "obsidian-config": lazy.nvim builds
+-- `keys` before the plugin (and telescope) is loaded.
+local function note_action(name, ...)
+  local args = { ... }
+  return function()
+    local ok, err = pcall(require("obsidian-config")[name], unpack(args))
+    if not ok then vim.notify("Obsidian error: " .. tostring(err), vim.log.levels.ERROR) end
   end
 end
-
-local _wiki_cache = {}
-local _wiki_cache_root = nil
-local function wiki_build_cache_async(wiki_root)
-  _wiki_cache_root = wiki_root
-  vim.system({ 'fd', '-e', 'md', '-t', 'f', '.', wiki_root }, {}, function(obj)
-    if obj.code ~= 0 then return end
-    local cache = {}
-    for line in obj.stdout:gmatch('[^\n]+') do
-      cache[line:match('[^/]+$')] = line
-    end
-    vim.schedule(function() _wiki_cache = cache end)
-  end)
-end
-local function wiki_lookup(wiki_root, basename)
-  if wiki_root ~= _wiki_cache_root then wiki_build_cache_async(wiki_root) end
-  return _wiki_cache[basename]
-end
-vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost' }, {
-  pattern = '*.md',
-  callback = function()
-    local dir = vim.fn.expand('%:p:h')
-    for _ = 1, 5 do
-      local wiki = dir .. '/wiki'
-      if vim.fn.isdirectory(wiki) == 1 then
-        wiki_build_cache_async(wiki .. '/')
-        return
-      end
-      dir = vim.fn.fnamemodify(dir, ':h')
-    end
-  end,
-})
 
 return {
   "epwalsh/obsidian.nvim",
@@ -44,16 +15,16 @@ return {
   ft = "markdown",
   dependencies = { "nvim-lua/plenary.nvim" },
   keys = {
-    { "<leader>onf", function() call_config("create_note", "fleeting", "Fleeting note title: ") end,     desc = "Obsidian: New fleeting note" },
-    { "<leader>onl", function() call_config("create_note", "literature", "Literature note title: ") end, desc = "Obsidian: New literature note" },
-    { "<leader>onp", function() call_config("create_note", "permanent", "Permanent note title: ") end,   desc = "Obsidian: New permanent note" },
-    { "<leader>os",  function() call_config("search_notes") end,                                         desc = "Obsidian: Search notes content" },
-    { "<leader>of",  function() call_config("find_notes") end,                                           desc = "Obsidian: Find notes" },
-    { "<leader>ob",  function() call_config("show_backlinks") end,                                       desc = "Obsidian: Show backlinks" },
-    { "<leader>ol",  function() call_config("show_links") end,                                           desc = "Obsidian: Show links" },
-    { "<leader>or",  "<cmd>Obsidian rename<CR>",                                                         desc = "Obsidian: Rename note" },
-    { "<leader>ow",  function() call_config("switch_workspace") end,                                     desc = "Obsidian: Switch workspace" },
-    { "<leader>ot",  function() call_config("find_tags") end,                                            desc = "Obsidian: Find tags" },
+    { "<leader>onf", note_action("create_note", "fleeting", "Fleeting note title: "),     desc = "Obsidian: New fleeting note" },
+    { "<leader>onl", note_action("create_note", "literature", "Literature note title: "), desc = "Obsidian: New literature note" },
+    { "<leader>onp", note_action("create_note", "permanent", "Permanent note title: "),   desc = "Obsidian: New permanent note" },
+    { "<leader>os",  note_action("search_notes"),                                         desc = "Obsidian: Search notes content" },
+    { "<leader>of",  note_action("find_notes"),                                           desc = "Obsidian: Find notes" },
+    { "<leader>ob",  note_action("show_backlinks"),                                       desc = "Obsidian: Show backlinks" },
+    { "<leader>ol",  note_action("show_links"),                                           desc = "Obsidian: Show links" },
+    { "<leader>or",  "<cmd>Obsidian rename<CR>",                                          desc = "Obsidian: Rename note" },
+    { "<leader>ow",  note_action("switch_workspace"),                                     desc = "Obsidian: Switch workspace" },
+    { "<leader>ot",  note_action("find_tags"),                                            desc = "Obsidian: Find tags" },
   },
 
   config = function()
@@ -62,49 +33,48 @@ return {
     local finders = require("telescope.finders")
     local actions = require("telescope.actions")
     local action_state = require("telescope.actions.state")
-    local entry_display = require("telescope.pickers.entry_display")
     local telescope_config_values = require("telescope.config").values
-    local make_entry = require("telescope.make_entry")
 
-    local NOTES_PATH_PATTERNS = { "obsidian%-notes" }
-    local CACHE_DURATION = 10
+    local NOTES_PATH_PATTERN = "obsidian%-notes"
+    local CACHE_DURATION = 10 -- seconds the <leader>of file list is reused
+    local PANEL_HEIGHT = 0.31 -- ivy panel height; <C-z> toggles to the full screen
     local WORKSPACES = {
-      { name = "tech",       path = "~/workspaces/internal/obsidian-notes/tech" },
+      { name = "tech",    path = "~/workspaces/internal/obsidian-notes/tech" },
+      { name = "worship", path = "~/workspaces/internal/obsidian-notes/worship" },
     }
 
-    -- note highlights come from the theme (tokyonight.lua), defined there with the rest
-
+    -- note highlights come from the theme (tokyonight.lua), defined there with the rest.
+    -- winhighlight stops at the first *defined* group of a capture's fallback chain, so the
+    -- language-specific variants tokyonight defines (".markdown", ".yaml") are listed next
+    -- to the generic ones.
     local NOTES_HIGHLIGHTS = table.concat({
-      "@punctuation.special:NotesBrown",
+      "@punctuation.special:NotesBrown", "@punctuation.special.markdown:NotesBrown",
+      "@markup.list:NotesBrown", "@markup.list.markdown:NotesBrown",
+      "@markup.list.unchecked:NotesBrown", "@markup.list.checked:NotesBrown",
       "@markup.heading.1.markdown:NotesLightItalic", "@markup.heading.2.markdown:NotesLightItalic",
       "@markup.heading.3.markdown:NotesLightItalic", "@markup.heading.4.markdown:NotesLightItalic",
       "@markup.heading.5.markdown:NotesLightItalic", "@markup.heading.6.markdown:NotesLightItalic",
-      "@markup.heading:NotesLightItalic", "markdownCode:NotesWhiteItalic",
-      "@markup.raw.markdown_inline:NotesWhiteItalic", "@text.literal.markdown_inline:NotesWhiteItalic",
-      "@markup.strong.markdown_inline:NotesLightItalic", "markdownItalic:NotesLightItalic",
-      "markdownItalicDelimiter:NotesLightItalic", "@text.emphasis:NotesLightItalic",
-      "@text.strong:NotesLightItalic", "@markup.italic.markdown_inline:NotesLightItalic",
-      "@markup.bold.markdown_inline:NotesLightItalic", "@markup.link.label:NotesBlue",
-      "@markup.link:NotesBlue", "@markup.link.url:NotesBlue", "@text.uri:NotesBlue",
-      "@text.reference:NotesBlue", "@keyword.directive:NotesWhiteItalic",
+      "@markup.heading:NotesLightItalic",
+      "@markup.raw.markdown_inline:NotesWhiteItalic",
+      "@markup.strong.markdown_inline:NotesLightItalic", "@markup.italic.markdown_inline:NotesLightItalic",
+      "@markup.link.label:NotesBlue", "@markup.link:NotesBlue", "@markup.link.url:NotesBlue",
+      "@keyword.directive:NotesWhiteItalic", "@keyword.directive.markdown:NotesWhiteItalic",
+      -- the reading-mode float (a note window with a top rule) uses the picker's rule colour
+      "FloatBorder:TelescopeResultsBorder",
     }, ",")
 
     vim.g.obsidian_current_workspace = WORKSPACES[1].name
-    local cache = { tags = {}, files = {}, timestamp = { tags = 0, files = 0 } }
+    local files_cache = nil -- { workspace, files, time }
 
-    local function matches_notes_path(filename)
-      for _, pattern in ipairs(NOTES_PATH_PATTERNS) do
-        if filename:match(pattern) then return true end
+    local function is_note(filename)
+      return filename:match("%.md$") ~= nil and filename:find(NOTES_PATH_PATTERN) ~= nil
+    end
+
+    -- Window-local look of a note: palette remap, soft wrap, concealed markup.
+    local function style_note_window(winid)
+      for opt, val in pairs({ winhighlight = NOTES_HIGHLIGHTS, wrap = true, linebreak = true, conceallevel = 2 }) do
+        vim.api.nvim_set_option_value(opt, val, { win = winid })
       end
-      return false
-    end
-
-    local function is_notes_file(filename)
-      return filename:match("%.md$") and matches_notes_path(filename)
-    end
-
-    local function apply_notes_highlights(winid)
-      vim.api.nvim_set_option_value('winhighlight', NOTES_HIGHLIGHTS, { win = winid })
     end
 
     local frontmatter_ns = vim.api.nvim_create_namespace("obsidian_frontmatter")
@@ -124,135 +94,34 @@ return {
 
       for i = 2, end_line - 1 do
         local line = lines[i]
+        -- base layer: mutes the yaml punctuation (`:`, `- `, brackets) of the frontmatter only,
+        -- so fenced yaml blocks in the note body keep their normal syntax colours
+        vim.api.nvim_buf_set_extmark(bufnr, frontmatter_ns, i - 1, 0, {
+          end_col = #line, hl_group = "notesbrown", priority = 199,
+        })
         local colon_pos = line:find(":")
         if colon_pos then
           vim.api.nvim_buf_set_extmark(bufnr, frontmatter_ns, i - 1, 0, {
-            end_col = colon_pos - 1, hl_group = "NotesYamlKey", priority = 200,
+            end_col = colon_pos - 1, hl_group = "notesyamlkey", priority = 200,
           })
           if #line > colon_pos + 1 then
             vim.api.nvim_buf_set_extmark(bufnr, frontmatter_ns, i - 1, colon_pos + 1, {
-              end_col = #line, hl_group = "NotesYamlString", priority = 200,
+              end_col = #line, hl_group = "notesyamlstring", priority = 200,
             })
           end
         elseif line:match("^  %- ") then
           vim.api.nvim_buf_set_extmark(bufnr, frontmatter_ns, i - 1, 4, {
-            end_col = #line, hl_group = "NotesYamlString", priority = 200,
+            end_col = #line, hl_group = "notesyamlstring", priority = 200,
           })
         end
       end
     end
 
-    -- Custom grep previewer: uses Telescope's buffer_previewer_maker for proper search
-    -- highlighting, then applies our custom highlights in the callback (no flicker)
-    local search_hl_ns = vim.api.nvim_create_namespace("obsidian_search_hl")
-
-    local function create_notes_grep_previewer()
-      local previewers = require("telescope.previewers")
-      local from_entry = require("telescope.from_entry")
-
-      return previewers.new_buffer_previewer({
-        title = "Preview",
-        get_buffer_by_name = function(_, entry)
-          return from_entry.path(entry, false)
-        end,
-        define_preview = function(self, entry)
-          local p = from_entry.path(entry, true)
-          if not p or p == "" then return end
-
-          local bufnr = self.state.bufnr
-          local winid = self.state.winid
-
-          telescope_config_values.buffer_previewer_maker(p, bufnr, {
-            bufname = self.state.bufname,
-            winid = winid,
-            callback = function()
-              if winid and vim.api.nvim_win_is_valid(winid) then
-                apply_notes_highlights(winid)
-                vim.api.nvim_set_option_value('wrap', true, { win = winid })
-                vim.api.nvim_set_option_value('linebreak', true, { win = winid })
-                vim.api.nvim_set_option_value('conceallevel', 2, { win = winid })
-              end
-              if bufnr and vim.api.nvim_buf_is_valid(bufnr) then
-                apply_frontmatter_highlights(bufnr)
-
-                -- Jump to line and highlight the match
-                if entry.lnum and entry.lnum > 0 then
-                  vim.api.nvim_buf_clear_namespace(bufnr, search_hl_ns, 0, -1)
-
-                  local lnum = entry.lnum - 1
-                  local col_start = (entry.col or 1) - 1
-                  local col_end = col_start
-
-                  -- Get match end from entry, or calculate from line
-                  if entry.finish then
-                    col_end = entry.finish
-                  else
-                    local line = vim.api.nvim_buf_get_lines(bufnr, lnum, lnum + 1, false)[1]
-                    if line then
-                      -- Find word boundary after col_start
-                      local _, word_end = line:find("[%w_]+", col_start + 1)
-                      col_end = word_end or (col_start + 1)
-                    end
-                  end
-
-                  -- Highlight the matched word
-                  vim.api.nvim_buf_set_extmark(bufnr, search_hl_ns, lnum, col_start, {
-                    end_row = lnum,
-                    end_col = col_end,
-                    hl_group = "NotesSearchMatch",
-                  })
-
-                  -- Center the view on the match
-                  if winid and vim.api.nvim_win_is_valid(winid) then
-                    pcall(vim.api.nvim_win_set_cursor, winid, { entry.lnum, col_start })
-                    pcall(vim.api.nvim_win_call, winid, function() vim.cmd("norm! zz") end)
-                  end
-                end
-              end
-            end,
-          })
-        end,
-      })
-    end
-
-    local function grep_picker_mappings()
-      return function(prompt_bufnr)
-        actions.select_default:replace(function()
-          local sel = action_state.get_selected_entry()
-          actions.close(prompt_bufnr)
-          if sel then
-            vim.cmd("edit " .. vim.fn.fnameescape(sel.filename))
-            if sel.lnum then vim.api.nvim_win_set_cursor(0, { sel.lnum, (sel.col or 1) - 1 }) end
-          end
-        end)
-        return true
-      end
-    end
-
-    local function clear_cache()
-      cache = { tags = {}, files = {}, timestamp = { tags = 0, files = 0 } }
-    end
-
-    local function system_lines(cmd)
-      local output = vim.fn.system(cmd)
+    -- Runs an argv list (no shell, no quoting) and returns its non-empty output lines.
+    local function system_lines(argv)
+      local lines = vim.fn.systemlist(argv)
       if vim.v.shell_error ~= 0 then return {} end
-      local lines = {}
-      for line in output:gmatch("[^\r\n]+") do
-        if line ~= "" then table.insert(lines, line) end
-      end
-      return lines
-    end
-
-    local function validate_input(input, input_type)
-      if not input or input == "" then
-        vim.notify("Invalid " .. input_type .. ": cannot be empty", vim.log.levels.WARN)
-        return false
-      end
-      if input_type == "filename" and input:match("[<>:\"|?*]") then
-        vim.notify("Invalid filename: contains illegal characters", vim.log.levels.WARN)
-        return false
-      end
-      return true
+      return vim.tbl_filter(function(l) return l ~= "" end, lines)
     end
 
     local function get_workspace()
@@ -268,60 +137,344 @@ return {
       return vim.fn.expand(WORKSPACES[1].path)
     end
 
-    local function telescope_opts(_, opts)
-      opts = opts or {}
-      return themes.get_ivy({
-        cwd = opts.cwd,
-        previewer = opts.previewer or false,
-        layout_config = { height = 0.31 },
-        borderchars = opts.previewer and { preview = { " ", " ", " ", " ", " ", " ", " ", " " } } or nil,
+    -- Opens `spec` as an ivy-panel picker with the generic sorter. A `spec.previewer` gets a
+    -- borderless pane that is always shown (the global default hides it below 120 columns).
+    local function open_picker(spec)
+      spec.sorter = telescope_config_values.generic_sorter({})
+      pickers.new(themes.get_ivy({
+        layout_config = { height = PANEL_HEIGHT, preview_cutoff = 1 },
+        borderchars = { preview = { " ", " ", " ", " ", " ", " ", " ", " " } },
+      }), spec):find()
+    end
+
+    local function relative_path(path, workspace)
+      local prefix = workspace .. "/"
+      return path:sub(1, #prefix) == prefix and path:sub(#prefix + 1) or path
+    end
+
+    -- "folder/name.md" with the file name highlighted; returns (text, highlights).
+    local function make_file_display(relative)
+      local name_start = relative:find("[^/]+$")
+      if name_start == 1 then return relative end
+      return relative, { { { name_start - 1, #relative }, "ObsidianParentDir" } }
+    end
+
+    -- Entry of the notes pickers (find + grep). `match` ({ lnum, col }) and `text` are the
+    -- first grep hit; without them the entry is a plain file positioned at its first line.
+    -- `matches` collects every hit, `lnum`/`col` mirror `matches[idx]`, the one in view.
+    local function note_entry(path, workspace, match, text)
+      local relative = relative_path(path, workspace)
+      return {
+        value = path,
+        filename = path,
+        ordinal = text and (relative .. " " .. text) or relative,
+        display = function() return make_file_display(relative) end,
+        matches = { match },
+        idx = 1,
+        lnum = match and match.lnum or 1,
+        col = match and match.col or 1,
+      }
+    end
+
+    -- Picker over `rg --with-filename --line-number` output; <CR> is Telescope's default
+    -- (opens entry.filename at entry.lnum). `display(relative, text)` renders a row.
+    local function rg_lines_picker(argv, empty_msg, display)
+      local results = system_lines(argv)
+      if #results == 0 then
+        vim.notify(empty_msg, vim.log.levels.INFO)
+        return
+      end
+      local workspace = get_workspace()
+      open_picker({
+        finder = finders.new_table({
+          results = results,
+          entry_maker = function(line)
+            local filename, lnum, text = line:match("^(.-):(%d+):(.*)$")
+            if not filename then return nil end
+            local relative = relative_path(filename, workspace)
+            return {
+              value = line,
+              filename = filename,
+              lnum = tonumber(lnum),
+              ordinal = relative .. " " .. text,
+              display = function() return display(relative, text) end,
+            }
+          end,
+        }),
       })
     end
 
-    local file_displayer = entry_display.create({ separator = "/", items = { { width = nil }, { width = nil } } })
+    -- Notes pickers (<leader>of / os / ot): one entry per file with a preview; live grep
+    -- groups its hits per file and <C-n>/<C-p> cycle them.
+    local search_hl_ns = vim.api.nvim_create_namespace("obsidian_search_hl")
 
-    local function make_file_display(file_path, workspace_path)
-      local relative = file_path:gsub("^" .. vim.pesc(workspace_path) .. "/", "")
-      local folder, filename = vim.fn.fnamemodify(relative, ":h"), vim.fn.fnamemodify(relative, ":t")
-      if folder and folder ~= "." then
-        return file_displayer({ folder, { filename, "ObsidianParentDir" } })
+    -- Returns (entry_maker, reset). Call reset before each rg run: plenary shuts the old job
+    -- down (flushing its output) before the next command is generated, so a stale line can
+    -- never land in the new run's table.
+    local function grep_entry_maker(workspace)
+      local files = {}
+      local function reset() files = {} end
+      local function make(line)
+        local filename, lnum, col, text = line:match("^(.-):(%d+):(%d+):(.*)$")
+        if not filename then return nil end
+        local match = { lnum = tonumber(lnum), col = tonumber(col) }
+        local entry = files[filename]
+        if entry then
+          entry.matches[#entry.matches + 1] = match
+          return nil
+        end
+        entry = note_entry(filename, workspace, match, text)
+        files[filename] = entry
+        return entry
       end
-      return filename
+      return make, reset
     end
 
-    local function file_entry_maker(workspace_path)
-      return function(entry)
-        local relative = entry:gsub("^" .. vim.pesc(workspace_path) .. "/", "")
-        local folder, filename = vim.fn.fnamemodify(relative, ":h"), vim.fn.fnamemodify(relative, ":t")
-        return {
-          value = entry,
-          path = entry,
-          display = make_file_display(entry, workspace_path),
-          ordinal = folder ~= "." and (folder .. "/" .. filename) or filename,
-        }
+    local function highlight_matches(bufnr, entry)
+      vim.api.nvim_buf_clear_namespace(bufnr, search_hl_ns, 0, -1)
+      for _, m in ipairs(entry.matches) do
+        local row, col = m.lnum - 1, m.col - 1
+        local line = vim.api.nvim_buf_get_lines(bufnr, row, row + 1, false)[1] or ""
+        -- rg --column gives no match end; extend to the end of the word at/after the hit
+        local _, finish = line:find("[%w_]+", col + 1)
+        pcall(vim.api.nvim_buf_set_extmark, bufnr, search_hl_ns, row, col, {
+          end_row = row,
+          end_col = finish or (col + 1),
+          hl_group = "NotesSearchMatch",
+        })
       end
     end
 
-    local function simple_picker(title, items, on_select, opts)
-      opts = opts or {}
-      local workspace_path = opts.is_files and get_workspace() or nil
-      pickers.new(telescope_opts(title), {
-        finder = finders.new_table({
-          results = items,
-          entry_maker = opts.is_files and file_entry_maker(workspace_path) or
-              function(e) return { value = e, display = e, ordinal = e } end,
-        }),
-        sorter = telescope_config_values.generic_sorter({}),
-        attach_mappings = function(prompt_bufnr, map)
-          actions.select_default:replace(function()
-            local sel = action_state.get_selected_entry()
-            actions.close(prompt_bufnr)
-            if sel and on_select then on_select(sel.value) end
-          end)
-          if opts.mappings then opts.mappings(prompt_bufnr, map) end
-          return true
+    local function jump_to_match(winid, entry)
+      pcall(vim.api.nvim_win_set_cursor, winid, { entry.lnum, entry.col - 1 })
+      vim.api.nvim_win_call(winid, function() vim.cmd("norm! zz") end)
+    end
+
+    -- `cmd`: "edit" (default) or a split command such as "botright vsplit".
+    local function open_at(entry, pos, cmd)
+      vim.cmd((cmd or "edit") .. " " .. vim.fn.fnameescape(entry.filename))
+      vim.api.nvim_win_set_cursor(0, pos)
+    end
+
+    local function notes_previewer()
+      return require("telescope.previewers").new_buffer_previewer({
+        title = "Preview",
+        -- cache key of the preview buffer; `rev` changes once the note was edited in reading
+        -- mode, which makes telescope load the file again
+        get_buffer_by_name = function(_, entry)
+          return entry.rev and (entry.filename .. "#" .. entry.rev) or entry.filename
         end,
-      }):find()
+        define_preview = function(self, entry)
+          local bufnr, winid = self.state.bufnr, self.state.winid
+          telescope_config_values.buffer_previewer_maker(entry.filename, bufnr, {
+            bufname = self.state.bufname,
+            winid = winid,
+            callback = function()
+              if not (bufnr and vim.api.nvim_buf_is_valid(bufnr)) then return end
+              apply_frontmatter_highlights(bufnr)
+              highlight_matches(bufnr, entry)
+              -- the file loads asynchronously: the window may show another entry by now
+              if winid and vim.api.nvim_win_is_valid(winid) and vim.api.nvim_win_get_buf(winid) == bufnr then
+                style_note_window(winid)
+                jump_to_match(winid, entry)
+              end
+            end,
+          })
+        end,
+      })
+    end
+
+    -- Reading mode: <CR> opens the note's real buffer (editable, `:w` works) in a float
+    -- laid over every picker window, under the ivy top rule. Telescope closes the picker on
+    -- BufLeave of the prompt, so that autocmd is removed while reading and re-armed on the
+    -- way back. `full` toggles the ivy panel between PANEL_HEIGHT and the whole screen in
+    -- either mode.
+    local READING_BORDER = { "─", "─", "─", " ", " ", " ", " ", " " }
+    local reading_group = vim.api.nvim_create_augroup("ObsidianNotesReading", { clear = true })
+
+    -- Float geometry covering every picker window, including their border windows.
+    local function picker_area(layout)
+      local top, left, bottom, right = math.huge, math.huge, 0, 0
+      for _, w in ipairs({ layout.prompt, layout.results, layout.preview }) do
+        for _, id in ipairs({ w.winid, w.border and w.border.winid }) do
+          if id and vim.api.nvim_win_is_valid(id) then
+            local c = vim.api.nvim_win_get_config(id)
+            top, left = math.min(top, c.row), math.min(left, c.col)
+            bottom, right = math.max(bottom, c.row + c.height), math.max(right, c.col + c.width)
+          end
+        end
+      end
+      return {
+        relative = "editor", row = top, col = left, zindex = 150,
+        width = right - left - 2, height = bottom - top - 2, border = READING_BORDER,
+      }
+    end
+
+    local function notes_view(prompt_bufnr)
+      local picker = action_state.get_current_picker(prompt_bufnr)
+      -- `note` is set while reading: { win, buf, entry, keys = lhs → handler,
+      -- tick = buf's changedtick on entry }
+      local view = { full = false, note = nil }
+
+      -- Ends reading mode and returns the float's cursor. The note stays loaded as a hidden
+      -- buffer (wiping it races obsidian.nvim's debounced UI update); it is listed only if
+      -- it has unsaved edits.
+      local function close_note()
+        local note = view.note
+        view.note = nil
+        vim.api.nvim_clear_autocmds({ group = reading_group })
+        local pos
+        if vim.api.nvim_win_is_valid(note.win) then
+          pos = vim.api.nvim_win_get_cursor(note.win)
+          vim.api.nvim_win_close(note.win, true)
+        end
+        if vim.api.nvim_buf_get_changedtick(note.buf) ~= note.tick then
+          note.entry.rev = (note.entry.rev or 0) + 1
+        end
+        -- pcall: leaving must not fail if something else dropped a mapping meanwhile
+        for lhs in pairs(note.keys) do pcall(vim.keymap.del, "n", lhs, { buffer = note.buf }) end
+        vim.api.nvim_buf_clear_namespace(note.buf, search_hl_ns, 0, -1)
+        if vim.bo[note.buf].modified then vim.bo[note.buf].buflisted = true end
+        return pos
+      end
+
+      function view.cycle_match(step)
+        return function()
+          local note = view.note
+          local entry = note and note.entry or action_state.get_selected_entry()
+          if not entry or #entry.matches < 2 then return end
+          entry.idx = (entry.idx - 1 + step) % #entry.matches + 1
+          local m = entry.matches[entry.idx]
+          entry.lnum, entry.col = m.lnum, m.col
+          if note then jump_to_match(note.win, entry) else picker:refresh_previewer() end
+        end
+      end
+
+      function view.toggle_full()
+        view.full = not view.full
+        local height = view.full and function(_, _, max_lines) return max_lines end or PANEL_HEIGHT
+        picker.layout_config.height = height
+        picker.layout_config[picker.layout_strategy].height = height -- the strategy table wins
+        picker:full_layout_update()
+        if view.note then vim.api.nvim_win_set_config(view.note.win, picker_area(picker.layout)) end
+      end
+
+      -- Back to the list, prompt in insert mode with the cursor after the query.
+      function view.leave_preview()
+        close_note()
+        vim.api.nvim_set_current_win(picker.prompt_win)
+        vim.api.nvim_create_autocmd("BufLeave", {
+          buffer = prompt_bufnr, group = "PickerInsert", nested = true, once = true,
+          callback = function() require("telescope.pickers").on_close_prompt(prompt_bufnr) end,
+        })
+        picker:refresh_previewer()
+        vim.cmd("startinsert!")
+      end
+
+      function view.enter_preview()
+        local entry = action_state.get_selected_entry()
+        if not entry then return end
+        local buf = vim.fn.bufadd(entry.filename)
+        vim.fn.bufload(buf)
+
+        vim.api.nvim_clear_autocmds({ group = "PickerInsert", event = "BufLeave", buffer = prompt_bufnr })
+        vim.cmd.stopinsert() -- nvim_open_win does not end the prompt's insert mode
+        local win = vim.api.nvim_open_win(buf, true,
+          vim.tbl_extend("error", picker_area(picker.layout), { style = "minimal" }))
+        style_note_window(win)
+        vim.wo[win].cursorline = true
+        vim.wo[win].winfixbuf = true -- the keys below live on `buf`; keep it in this window
+        highlight_matches(buf, entry)
+        -- deferred until the prompt's insert mode has ended, which moves the cursor a column
+        vim.schedule(function()
+          if view.note and view.note.win == win then jump_to_match(win, entry) end
+        end)
+
+        local function open_with(cmd)
+          return function()
+            local pos = close_note()
+            actions.close(prompt_bufnr)
+            open_at(entry, pos, cmd)
+          end
+        end
+        -- <CR> opens in place; ,h / ,l mirror the global <C-w>H / <C-w>L window moves, which
+        -- on a float would detach it and leave the picker open.
+        local keys = {
+          ["<Esc>"] = view.leave_preview,
+          ["<C-z>"] = view.toggle_full,
+          ["<C-n>"] = view.cycle_match(1),
+          ["<C-p>"] = view.cycle_match(-1),
+          ["<CR>"] = open_with("edit"),
+          [",l"] = open_with("botright vsplit"),
+          [",h"] = open_with("topleft vsplit"),
+        }
+        view.note = {
+          win = win, buf = buf, entry = entry, keys = keys,
+          tick = vim.api.nvim_buf_get_changedtick(buf),
+        }
+
+        local function map_keys()
+          if not (view.note and view.note.buf == buf) then return end
+          for lhs, fn in pairs(keys) do vim.keymap.set("n", lhs, fn, { buffer = buf, nowait = true }) end
+        end
+        map_keys()
+        -- obsidian.nvim maps <CR> on every BufEnter of a note (also fired after a save):
+        -- put the reading keys back once its handler has run
+        vim.api.nvim_create_autocmd("BufEnter", {
+          group = reading_group, buffer = buf, callback = vim.schedule_wrap(map_keys),
+        })
+        -- the float (`:q`) or the picker (another picker opening) can be closed from outside
+        vim.api.nvim_create_autocmd("WinClosed", {
+          group = reading_group, pattern = { tostring(win), tostring(picker.prompt_win) },
+          callback = vim.schedule_wrap(function(args)
+            if not view.note then return end
+            if tonumber(args.match) == win then view.leave_preview() else close_note() end
+          end),
+        })
+      end
+
+      return view
+    end
+
+    local function notes_mappings(prompt_bufnr, map)
+      local view = notes_view(prompt_bufnr)
+      map({ "i", "n" }, "<C-n>", view.cycle_match(1))
+      map({ "i", "n" }, "<C-p>", view.cycle_match(-1))
+      map({ "i", "n" }, "<C-f>", actions.preview_scrolling_down)
+      map({ "i", "n" }, "<C-b>", actions.preview_scrolling_up)
+      map({ "i", "n" }, "<C-z>", view.toggle_full)
+      map({ "i", "n" }, "<C-o>", function()
+        local entry = action_state.get_selected_entry()
+        actions.close(prompt_bufnr)
+        if entry then open_at(entry, { entry.lnum, entry.col - 1 }) end
+      end)
+      actions.select_default:replace(view.enter_preview)
+      return true
+    end
+
+    -- Picker over note entries with the notes preview and reading mode.
+    -- `extra_mappings(prompt_bufnr, map)` adds picker-specific keys.
+    local function notes_picker(finder, extra_mappings)
+      open_picker({
+        finder = finder,
+        previewer = notes_previewer(),
+        attach_mappings = function(prompt_bufnr, map)
+          if extra_mappings then extra_mappings(prompt_bufnr, map) end
+          return notes_mappings(prompt_bufnr, map)
+        end,
+      })
+    end
+
+    -- `pattern(prompt)` turns the typed prompt into the rg regex.
+    local function grep_picker(pattern)
+      local workspace = get_workspace()
+      local entry_maker, reset = grep_entry_maker(workspace)
+      notes_picker(finders.new_job(function(prompt)
+        reset()
+        if not prompt or prompt == "" then return nil end
+        return { "rg", "--with-filename", "--line-number", "--column", "--smart-case", "--max-count", "50",
+          pattern(prompt), workspace, "--type", "md" }
+      end, entry_maker, 1000))
     end
 
     local autocmds = vim.api.nvim_create_augroup("ObsidianNotes", { clear = true })
@@ -330,13 +483,11 @@ return {
       group = autocmds,
       pattern = "*.md",
       callback = function()
-        local filename = vim.api.nvim_buf_get_name(0)
-        if matches_notes_path(filename) then
-          vim.cmd("silent! undojoin")
-          local lnum = vim.fn.search("^modified:", "nw")
-          if lnum > 0 then
-            vim.api.nvim_buf_set_lines(0, lnum - 1, lnum, false, { "modified: " .. os.date("%Y-%m-%d %H:%M") })
-          end
+        if not is_note(vim.api.nvim_buf_get_name(0)) then return end
+        vim.cmd("silent! undojoin")
+        local lnum = vim.fn.search("^modified:", "nw")
+        if lnum > 0 then
+          vim.api.nvim_buf_set_lines(0, lnum - 1, lnum, false, { "modified: " .. os.date("%Y-%m-%d %H:%M") })
         end
       end,
     })
@@ -344,16 +495,16 @@ return {
     vim.api.nvim_create_autocmd("BufWritePost", {
       group = autocmds,
       pattern = "*.md",
-      callback = function()
-        local filename = vim.api.nvim_buf_get_name(0)
-        if is_notes_file(filename) then
-          local view = vim.fn.winsaveview()
-          vim.defer_fn(function()
-            vim.cmd("silent! edit")
-            vim.fn.winrestview(view)
-            vim.cmd("silent! doautocmd BufEnter")
-          end, 50)
-        end
+      callback = function(args)
+        if not is_note(vim.api.nvim_buf_get_name(args.buf)) then return end
+        local view = vim.fn.winsaveview()
+        vim.defer_fn(function()
+          -- `:wq` or a window switch in the meantime: nothing to reload here any more
+          if vim.api.nvim_get_current_buf() ~= args.buf then return end
+          vim.cmd("silent! edit")
+          vim.fn.winrestview(view)
+          vim.cmd("silent! doautocmd BufEnter")
+        end, 50)
       end,
     })
 
@@ -361,15 +512,11 @@ return {
       group = autocmds,
       pattern = "*",
       callback = function()
-        local filename = vim.api.nvim_buf_get_name(0)
-        if is_notes_file(filename) then
-          vim.opt_local.conceallevel = 2
-          vim.opt_local.wrap = true
-          vim.opt_local.linebreak = true
-          apply_notes_highlights(0)
+        if is_note(vim.api.nvim_buf_get_name(0)) then
+          style_note_window(0)
           apply_frontmatter_highlights(0)
-        elseif filename:match("%.ya?ml$") and not matches_notes_path(filename) then
-          vim.wo.winhighlight = ''
+        elseif vim.wo.winhighlight == NOTES_HIGHLIGHTS then
+          vim.wo.winhighlight = '' -- a note window now shows something else
         end
       end,
     })
@@ -381,9 +528,8 @@ return {
         vim.schedule(function()
           for _, winid in ipairs(vim.api.nvim_list_wins()) do
             local bufnr = vim.api.nvim_win_get_buf(winid)
-            local filename = vim.api.nvim_buf_get_name(bufnr)
-            if vim.bo[bufnr].filetype == "markdown" and matches_notes_path(filename) then
-              apply_notes_highlights(winid)
+            if is_note(vim.api.nvim_buf_get_name(bufnr)) then
+              style_note_window(winid)
               apply_frontmatter_highlights(bufnr)
             end
           end
@@ -395,10 +541,8 @@ return {
       group = autocmds,
       pattern = "*.md",
       callback = function()
-        local cursor_line = vim.api.nvim_win_get_cursor(0)[1]
-        if cursor_line > 50 then return end
-        local filename = vim.api.nvim_buf_get_name(0)
-        if is_notes_file(filename) then
+        if vim.api.nvim_win_get_cursor(0)[1] > 50 then return end
+        if is_note(vim.api.nvim_buf_get_name(0)) then
           apply_frontmatter_highlights(0)
         end
       end,
@@ -407,242 +551,176 @@ return {
     local obsidian_config = {}
 
     function obsidian_config.create_note(folder, prompt)
-      if not validate_input(folder, "folder") or not validate_input(prompt, "prompt") then return end
       local title = vim.fn.input(prompt)
-      if not validate_input(title, "title") then return end
+      if title == "" then
+        vim.notify("Invalid title: cannot be empty", vim.log.levels.WARN)
+        return
+      end
 
       local workspace = get_workspace()
       local date, time = os.date("%Y-%m-%d"), os.date("%H:%M")
       local safe_title = title:gsub("[^%w%s%-]", ""):gsub("%s+", "-"):lower():sub(1, 50)
       local folder_path = workspace .. "/" .. folder
-
-      if vim.fn.isdirectory(folder_path) == 0 then vim.fn.mkdir(folder_path, "p") end
-
-      local filename = string.format("%s/%s-%s.md", folder_path, date, safe_title)
       local template_path = workspace .. "/templates/" .. folder .. ".md"
 
       if vim.fn.filereadable(template_path) == 0 then
         vim.notify("Template not found: " .. template_path, vim.log.levels.ERROR)
         return
       end
+      if vim.fn.isdirectory(folder_path) == 0 then vim.fn.mkdir(folder_path, "p") end
 
-      local id = os.time() .. "-" .. safe_title
+      local filename = string.format("%s/%s-%s.md", folder_path, date, safe_title)
+      local vars = {
+        title = title, date = date, time = time,
+        id = os.time() .. "-" .. safe_title, modified = date .. " " .. time,
+      }
       local content = {}
       for _, line in ipairs(vim.fn.readfile(template_path)) do
-        table.insert(content,
-          (line:gsub("{{title}}", title):gsub("{{date}}", date):gsub("{{time}}", time):gsub("{{id}}", id):gsub("{{modified}}", date .. " " .. time)))
+        content[#content + 1] = line:gsub("{{(%w+)}}", vars) -- unknown placeholders stay as written
       end
 
       vim.fn.writefile(content, filename)
-      clear_cache()
+      files_cache = nil
       vim.cmd("edit " .. vim.fn.fnameescape(filename))
     end
 
     function obsidian_config.search_notes()
-      local workspace = get_workspace()
+      grep_picker(function(prompt) return prompt end)
+    end
 
-      pickers.new(telescope_opts("Search Notes", { cwd = workspace, previewer = true }), {
-        finder = finders.new_job(function(prompt)
-          if not prompt or prompt == "" then return nil end
-          return { "rg", "--with-filename", "--line-number", "--column", "--smart-case", "--max-count", "100", prompt,
-            workspace, "--type", "md" }
-        end, function(entry)
-          local default_entry = make_entry.gen_from_vimgrep({})(entry)
-          if default_entry then default_entry.display = make_file_display(default_entry.filename, workspace) end
-          return default_entry
-        end, 120),
-        sorter = telescope_config_values.generic_sorter({}),
-        previewer = create_notes_grep_previewer(),
-        attach_mappings = grep_picker_mappings(),
-      }):find()
+    function obsidian_config.find_tags()
+      grep_picker(function(prompt) return "^  - .*" .. prompt end)
     end
 
     function obsidian_config.find_notes()
-      local workspace_path = get_workspace()
+      local workspace = get_workspace()
       local now = os.time()
 
       local function delete_mapping(prompt_bufnr, map)
         map("i", "<C-d>", function()
           local sel = action_state.get_selected_entry()
-          if sel and sel.value then
-            os.remove(sel.value)
-            cache.files = {}
-            local current_line = action_state.get_current_line()
-            actions.close(prompt_bufnr)
-            vim.schedule(function()
-              obsidian_config.find_notes()
-              if current_line ~= "" then vim.api.nvim_feedkeys(current_line, "n", false) end
-            end)
-          end
+          if not sel then return end
+          os.remove(sel.value)
+          files_cache = nil
+          local current_line = action_state.get_current_line()
+          actions.close(prompt_bufnr)
+          vim.schedule(function()
+            obsidian_config.find_notes()
+            if current_line ~= "" then vim.api.nvim_feedkeys(current_line, "n", false) end
+          end)
         end)
       end
 
-      local function show_picker(files)
-        simple_picker("Find Notes", files, function(file) vim.cmd("edit " .. vim.fn.fnameescape(file)) end,
-          { is_files = true, mappings = delete_mapping })
-      end
-
-      if cache.files.data and cache.files.workspace == workspace_path and (now - cache.timestamp.files) < CACHE_DURATION then
-        show_picker(cache.files.data)
-        return
-      end
-
-      vim.schedule(function()
-        local cmd = vim.fn.executable('fd') == 1
-            and string.format("fd -e md -t f -E raw -E log.md -E templates . '%s' 2>/dev/null", workspace_path)
-            or string.format("rg --files --type md --glob '!raw/**' --glob '!**/log.md' --glob '!templates/**' '%s' 2>/dev/null", workspace_path)
-        local files = {}
-        for _, file in ipairs(system_lines(cmd)) do
-          if vim.fn.filereadable(file) == 1 then table.insert(files, file) end
-        end
+      if not (files_cache and files_cache.workspace == workspace and now - files_cache.time < CACHE_DURATION) then
+        local files = system_lines({ "fd", "-e", "md", "-t", "f", "-E", "raw", "-E", "log.md", "-E", "templates", ".", workspace })
         table.sort(files)
-        cache.files = { data = files, workspace = workspace_path }
-        cache.timestamp.files = now
-        show_picker(files)
-      end)
+        files_cache = { workspace = workspace, files = files, time = now }
+      end
+
+      notes_picker(finders.new_table({
+        results = files_cache.files,
+        entry_maker = function(path) return note_entry(path, workspace) end,
+      }), delete_mapping)
     end
 
     function obsidian_config.show_backlinks()
       local current_file = vim.api.nvim_buf_get_name(0)
-      if not validate_input(current_file, "current file") then return end
-
-      local filename = vim.fn.fnamemodify(current_file, ":t:r")
-      local workspace_path = get_workspace()
-      local cmd = string.format(
-        "rg --with-filename --line-number --max-count 50 '\\[\\[.*%s.*\\]\\]' '%s' --type md 2>/dev/null",
-        vim.fn.shellescape(filename), workspace_path)
-
-      vim.schedule(function()
-        local results = system_lines(cmd)
-        if #results == 0 then
-          vim.notify("No backlinks found for " .. filename, vim.log.levels.INFO)
-          return
-        end
-        pickers.new(telescope_opts("Backlinks"), {
-          finder = finders.new_table({
-            results = results,
-            entry_maker = function(entry)
-              local file_path, lnum, text = entry:match("^([^:]+):(%d+):(.*)$")
-              if not file_path then return end
-              return {
-                value = entry,
-                display = make_file_display(file_path, workspace_path),
-                ordinal = file_path,
-                filename =
-                    file_path,
-                lnum = tonumber(lnum),
-                text = text
-              }
-            end,
-          }),
-          sorter = telescope_config_values.generic_sorter({}),
-        }):find()
-      end)
+      if current_file == "" then
+        vim.notify("Invalid current file: cannot be empty", vim.log.levels.WARN)
+        return
+      end
+      local name = vim.fn.fnamemodify(current_file, ":t:r")
+      local pattern = "\\[\\[.*" .. vim.fn.escape(name, "\\.*+?()[]{}|^$") .. ".*\\]\\]"
+      rg_lines_picker(
+        { "rg", "--with-filename", "--line-number", "--max-count", "50", pattern, get_workspace(), "--type", "md" },
+        "No backlinks found for " .. name,
+        function(relative) return make_file_display(relative) end)
     end
 
     function obsidian_config.show_links()
-      local current_file = vim.api.nvim_buf_get_name(0)
-      local results = system_lines(string.format("rg --with-filename --line-number '\\[\\[.*\\]\\]' '%s'", current_file))
-      if #results == 0 then
-        vim.notify("No links found in current file", vim.log.levels.INFO)
-        return
-      end
-      pickers.new(telescope_opts("Links"), {
-        finder = finders.new_table({
-          results = results,
-          entry_maker = function(entry)
-            local file_path, lnum, text = entry:match("^([^:]+):(%d+):(.*)$")
-            if not file_path then return end
-            return {
-              value = entry,
-              display = text:match("%[%[(.-)%]%]") or text,
-              ordinal = text,
-              filename = file_path,
-              lnum =
-                  tonumber(lnum),
-              text = text
-            }
-          end,
-        }),
-        sorter = telescope_config_values.generic_sorter({}),
-      }):find()
-    end
-
-    function obsidian_config.find_tags()
-      local workspace = get_workspace()
-
-      pickers.new(telescope_opts("Find Tags", { cwd = workspace, previewer = true }), {
-        finder = finders.new_job(function(prompt)
-          if not prompt or prompt == "" then return nil end
-          return { "rg", "--with-filename", "--line-number", "--column", "--smart-case", "--max-count", "100",
-            "^  - .*" .. prompt, workspace, "--type", "md" }
-        end, function(entry)
-          local default_entry = make_entry.gen_from_vimgrep({})(entry)
-          if default_entry then default_entry.display = make_file_display(default_entry.filename, workspace) end
-          return default_entry
-        end, 120),
-        sorter = telescope_config_values.generic_sorter({}),
-        previewer = create_notes_grep_previewer(),
-        attach_mappings = grep_picker_mappings(),
-      }):find()
+      rg_lines_picker(
+        { "rg", "--with-filename", "--line-number", "\\[\\[.*\\]\\]", vim.api.nvim_buf_get_name(0) },
+        "No links found in current file",
+        function(_, text) return text:match("%[%[(.-)%]%]") or text end)
     end
 
     function obsidian_config.switch_workspace()
-      local available = vim.tbl_filter(function(ws) return ws.name ~= vim.g.obsidian_current_workspace end, WORKSPACES)
-      local names = vim.tbl_map(function(ws) return ws.name end, available)
+      local names = {}
+      for _, ws in ipairs(WORKSPACES) do
+        if ws.name ~= vim.g.obsidian_current_workspace then names[#names + 1] = ws.name end
+      end
       if #names == 0 then
         vim.notify("No other workspaces available", vim.log.levels.INFO)
         return
       end
-      simple_picker("Switch Workspace", names, function(ws)
-        vim.g.obsidian_current_workspace = ws
-        clear_cache()
-        vim.notify("Switched to " .. ws .. " workspace", vim.log.levels.INFO)
-      end)
+      open_picker({
+        finder = finders.new_table({ results = names }),
+        attach_mappings = function(prompt_bufnr)
+          actions.select_default:replace(function()
+            local sel = action_state.get_selected_entry()
+            actions.close(prompt_bufnr)
+            if not sel then return end
+            vim.g.obsidian_current_workspace = sel.value
+            vim.notify("Switched to " .. sel.value .. " workspace", vim.log.levels.INFO)
+          end)
+          return true
+        end,
+      })
     end
 
     package.loaded["obsidian-config"] = obsidian_config
 
     -- note-buffer keymaps (obsidian.nvim dropped `mappings`)
-    local function gf_in_note()
-      -- Extract the full [[...]] wikilink from the current line at cursor position
+    local function open_external(path)
+      vim.fn.system({ "open", path })
+      return ''
+    end
+
+    local function edit_keys(path)
+      return '<cmd>edit ' .. vim.fn.fnameescape(path) .. '<CR>'
+    end
+
+    -- Nearest ancestor (≤5 levels) containing attachments/, else the parent of the note's dir.
+    local function find_workspace_root()
+      local dir = vim.fn.expand('%:p:h')
+      for _ = 1, 5 do
+        if vim.fn.isdirectory(dir .. '/attachments') == 1 then return dir end
+        dir = vim.fn.fnamemodify(dir, ':h')
+      end
+      return vim.fn.expand('%:p:h:h')
+    end
+
+    -- Target of the [[link]] under the cursor (display text stripped), else <cfile> sans brackets.
+    local function link_under_cursor()
       local line = vim.api.nvim_get_current_line()
-      local col = vim.api.nvim_win_get_cursor(0)[2] + 1 -- 1-indexed
-      local filename
+      local col = vim.api.nvim_win_get_cursor(0)[2] + 1
       for link_start, link_path, link_end in line:gmatch('()%[%[([^%]]+)%]%]()') do
-        if col >= link_start and col < link_end then
-          filename = link_path:match('^([^|]+)') -- strip |display text
-          break
-        end
+        if col >= link_start and col < link_end then return link_path:match('^([^|]+)') end
       end
-      if not filename then
-        local cfile = vim.fn.expand('<cfile>')
-        if cfile:match('^https?://') then
-          vim.fn.system('open ' .. vim.fn.shellescape(cfile)); return ''
-        end
-        filename = cfile:gsub('%[%[', ''):gsub('%]%]', '')
+      return (vim.fn.expand('<cfile>'):gsub('%[%[', ''):gsub('%]%]', ''))
+    end
+
+    -- wiki/**/<basename> lookup. Indexed with fd on the first miss per wiki root, re-indexed
+    -- when a cached path no longer exists.
+    local wiki_index = { root = nil, files = {} }
+    local function wiki_lookup(wiki_root, basename)
+      local hit = wiki_index.root == wiki_root and wiki_index.files[basename]
+      if hit and vim.fn.filereadable(hit) == 1 then return hit end
+      local files = {}
+      for _, path in ipairs(vim.fn.systemlist({ "fd", "-e", "md", "-t", "f", ".", wiki_root })) do
+        files[path:match("[^/]+$")] = path
       end
-      if filename:match('^https?://') then
-        vim.fn.system('open ' .. vim.fn.shellescape(filename)); return ''
-      end
-      local function find_workspace_root()
-        local dir = vim.fn.expand('%:p:h')
-        for _ = 1, 5 do
-          if vim.fn.isdirectory(dir .. '/attachments') == 1 then return dir end
-          dir = vim.fn.fnamemodify(dir, ':h')
-        end
-        return vim.fn.expand('%:p:h:h')
-      end
+      wiki_index = { root = wiki_root, files = files }
+      return files[basename]
+    end
+
+    local function gf_in_note()
+      local filename = link_under_cursor()
+      if filename:match('^https?://') then return open_external(filename) end
+
       local workspace_root = find_workspace_root()
       if filename:match('%.png$') or filename:match('%.jpe?g$') then
-        vim.fn.system('open ' .. vim.fn.shellescape(workspace_root .. '/attachments/' .. filename))
-        return ''
-      end
-      if filename:match('%.ya?ml$') then
-        local full_path = workspace_root .. '/configs/' .. filename
-        if vim.fn.filereadable(full_path) == 1 then
-          return '<cmd>edit ' .. vim.fn.fnameescape(full_path) .. '<CR>'
-        end
+        return open_external(workspace_root .. '/attachments/' .. filename)
       end
       local wiki_root = workspace_root .. '/wiki/'
       local candidates = {
@@ -650,16 +728,12 @@ return {
         wiki_root .. filename .. '.md',
         vim.fn.expand('%:p:h') .. '/' .. filename .. '.md',
       }
+      if filename:match('%.ya?ml$') then table.insert(candidates, 1, workspace_root .. '/configs/' .. filename) end
       for _, path in ipairs(candidates) do
-        if vim.fn.filereadable(path) == 1 then
-          return '<cmd>edit ' .. vim.fn.fnameescape(path) .. '<CR>'
-        end
+        if vim.fn.filereadable(path) == 1 then return edit_keys(path) end
       end
-      local basename = (filename:match('[^/]+$') or filename) .. '.md'
-      local found = wiki_lookup(wiki_root, basename)
-      if found then
-        return '<cmd>edit ' .. vim.fn.fnameescape(found) .. '<CR>'
-      end
+      local found = wiki_lookup(wiki_root, (filename:match('[^/]+$') or filename) .. '.md')
+      if found then return edit_keys(found) end
       if require("obsidian.api").cursor_link() then
         return '<cmd>Obsidian follow_link<CR>'
       end
@@ -670,7 +744,7 @@ return {
       group = autocmds,
       pattern = "markdown",
       callback = function(args)
-        if not matches_notes_path(vim.api.nvim_buf_get_name(args.buf)) then return end
+        if not is_note(vim.api.nvim_buf_get_name(args.buf)) then return end
         vim.keymap.set("n", "gf", gf_in_note, { buffer = args.buf, expr = true, desc = "Obsidian: Follow link" })
         vim.keymap.set("n", "<leader>ch", function() require("obsidian.actions").toggle_checkbox() end,
           { buffer = args.buf, desc = "Obsidian: Toggle checkbox" })
@@ -694,11 +768,19 @@ return {
         enable = true,
         update_debounce = 200,
         max_file_length = 5000,
+        -- every group obsidian.nvim ships with a hardcoded color, mapped to the notes palette
         hl_groups = {
           ObsidianTodo = { link = "NotesAccentBold" },
           ObsidianDone = { link = "NotesAccentBold" },
           ObsidianRightArrow = { link = "NotesAccentBold" },
           ObsidianTilde = { link = "NotesAccentBold" },
+          ObsidianImportant = { link = "NotesAccentBold" },
+          ObsidianBullet = { link = "NotesBrown" },
+          ObsidianTag = { link = "NotesYamlString" },
+          ObsidianBlockID = { link = "NotesYamlString" },
+          ObsidianRefText = { link = "NotesBlue" },
+          ObsidianExtLinkIcon = { link = "NotesBlue" },
+          ObsidianHighlightText = { link = "NotesSearchMatch" },
         },
       },
       attachments = {
