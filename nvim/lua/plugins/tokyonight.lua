@@ -77,7 +77,7 @@ return {
       hl.NotesYamlString = { fg = c.comment, italic = true }
       hl.NotesYamlKey = { fg = c.fg_dark }
       hl.NotesSearchMatch = { bg = "#3b4261" }
-      local tmux_line = "#3b4261" -- tmux pane-active-border-style; tokyonight storm fg_gutter, a quiet grey on #24283b
+      local tmux_line = "#292e42" -- tmux pane-active-border-style; tokyonight storm bg_highlight, one step above the background
       hl.TelescopeBorder = { fg = tmux_line }
       hl.TelescopePromptBorder = { fg = tmux_line }
       hl.TelescopeResultsBorder = { fg = tmux_line }
