@@ -136,8 +136,8 @@ return {
       hl.GlanceListFilepath = { fg = c.comment }
       hl.TmuxerArrow = { fg = c.blue, bold = true }
       -- Alpha dashboard
-      hl.AlphaTagline = { fg = "#d4915a" }
-      hl.AlphaHeader = { fg = "#d4915a", bold = true }
+      hl.AlphaTagline = { fg = "#a8cd76" } -- Omarchy splash_accent: the green of the lock/boot logo
+      hl.AlphaHeader = { fg = "#a8cd76", bold = true }
       hl.AlphaButtons = { fg = c.fg_dark }
       hl.AlphaShortcut = { fg = c.comment, bold = true }
       hl.AlphaFooter = { fg = c.comment }
