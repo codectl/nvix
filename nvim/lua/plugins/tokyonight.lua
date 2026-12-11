@@ -136,8 +136,14 @@ return {
       hl.GlanceListFilepath = { fg = c.comment }
       hl.TmuxerArrow = { fg = c.blue, bold = true }
       -- Alpha dashboard
-      hl.AlphaTagline = { fg = "#a8cd76" } -- Omarchy splash_accent: the green of the lock/boot logo
-      hl.AlphaHeader = { fg = "#a8cd76", bold = true }
+      -- The Omarchy boot/lock logo's five bands, light to dark; alpha-nvim.lua
+      -- paints the logo rows with them. The tagline takes the middle one.
+      hl.AlphaHeader1 = { fg = "#deeccb", bold = true }
+      hl.AlphaHeader2 = { fg = "#c2dc9f", bold = true }
+      hl.AlphaHeader3 = { fg = "#a8cd76", bold = true }
+      hl.AlphaHeader4 = { fg = "#6f8b4a", bold = true }
+      hl.AlphaHeader5 = { fg = "#404c2f", bold = true }
+      hl.AlphaTagline = { fg = "#a8cd76" }
       hl.AlphaButtons = { fg = c.fg_dark }
       hl.AlphaShortcut = { fg = c.comment, bold = true }
       hl.AlphaFooter = { fg = c.comment }

@@ -37,9 +37,17 @@ return {
       { "q", "", "Quit", ":qa<CR>" }
     })
 
-    -- logo in AlphaHeader, the "nix only" tagline in AlphaTagline
+    -- Logo rows take the Omarchy logo's five bands, light to dark (AlphaHeader1..5),
+    -- the "nix only" tagline AlphaTagline.
+    local rows, row = 0, 0
+    for _, line in ipairs(dashboard.section.header.val) do
+      if line:find("%S") and not line:find("nix only") then rows = rows + 1 end
+    end
     dashboard.section.header.opts.hl = vim.tbl_map(function(line)
-      return { { line:find("nix only") and "AlphaTagline" or "AlphaHeader", 0, -1 } }
+      if line:find("nix only") then return { { "AlphaTagline", 0, -1 } } end
+      if not line:find("%S") then return {} end
+      row = row + 1
+      return { { "AlphaHeader" .. math.ceil(row * 5 / rows), 0, -1 } }
     end, dashboard.section.header.val)
     dashboard.section.buttons.opts.hl = "AlphaButtons"
     dashboard.section.footer.opts.hl = "AlphaFooter"
