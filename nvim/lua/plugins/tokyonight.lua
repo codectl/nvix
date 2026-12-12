@@ -136,10 +136,10 @@ return {
       hl.GlanceListMatch = { fg = c.blue, bg = "#3d59a1", bold = true }
       hl.GlancePreviewMatch = { fg = c.blue, bg = "#3d59a1", bold = true }
       -- Alpha dashboard
-      -- Logo and tagline in storm's own comment grey (#565f89; the lifted comment
-      -- colour above is too bright for a whole logo).
-      hl.AlphaHeader = { fg = "#565f89" }
-      hl.AlphaTagline = { fg = "#565f89" }
+      -- Logo and tagline in a quiet grey: storm's dark3 (#545c7e) taken a step
+      -- towards the gutter grey (#3b4261).
+      hl.AlphaHeader = { fg = "#474e6c" }
+      hl.AlphaTagline = { fg = "#474e6c" }
       hl.AlphaButtons = { fg = c.fg_dark }
       hl.AlphaShortcut = { fg = c.comment, bold = true }
       hl.AlphaFooter = { fg = c.comment }
