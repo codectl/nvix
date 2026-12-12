@@ -1,6 +1,6 @@
 return {
   "goolord/alpha-nvim",
-  enabled = true,
+  enabled = false, -- start on the empty buffer; the dashboard is a keymap away (";") when enabled
   event = "VimEnter",
   priority = 50,
   lazy = true,
