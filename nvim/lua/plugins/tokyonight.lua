@@ -136,10 +136,9 @@ return {
       hl.GlanceListMatch = { fg = c.blue, bg = "#3d59a1", bold = true }
       hl.GlancePreviewMatch = { fg = c.blue, bg = "#3d59a1", bold = true }
       -- Alpha dashboard
-      -- Logo in a matte orange: the string orange #f59a5f with the saturation and
-      -- brightness taken down, so it sits in the page; the tagline in the same.
-      hl.AlphaHeader = { fg = "#9a7560" }
-      hl.AlphaTagline = { fg = "#9a7560" }
+      -- Logo and tagline in the type colour (blue1, as Debug/Clone in a derive).
+      hl.AlphaHeader = { fg = c.blue1 }
+      hl.AlphaTagline = { fg = c.blue1 }
       hl.AlphaButtons = { fg = c.fg_dark }
       hl.AlphaShortcut = { fg = c.comment, bold = true }
       hl.AlphaFooter = { fg = c.comment }
