@@ -132,7 +132,7 @@
           # Shell layer: a self-contained zsh (`nvix-zsh`) whose rc lives in the store via ZDOTDIR,
           # plus the tools that rc relies on. The host's own zsh and ~/.zshrc are never touched;
           # per-machine settings go in ~/.zshrc.local, which the rc sources if present.
-          shellTools = with pkgs; [ starship zoxide fzf fd eza gh ];
+          shellTools = with pkgs; [ starship zoxide fzf fd gh ];
 
           zdotdir = pkgs.runCommand "nvix-zdotdir" { } ''
             mkdir -p $out
