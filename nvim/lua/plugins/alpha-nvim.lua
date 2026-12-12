@@ -26,8 +26,16 @@ return {
     })
 
     dashboard.section.buttons.opts.hl = "AlphaButtons"
+    dashboard.section.buttons.opts.spacing = 0
     dashboard.section.footer.opts.hl = "AlphaFooter"
-    dashboard.opts.layout[1].val = 8
+    -- Centre the block vertically: buttons, a blank, the footer.
+    local block = #dashboard.section.buttons.val + 2
+    dashboard.opts.layout = {
+      { type = "padding", val = math.max(0, math.floor((vim.o.lines - 2 - block) / 2)) },
+      dashboard.section.buttons,
+      { type = "padding", val = 1 },
+      dashboard.section.footer,
+    }
     return dashboard
   end,
   config = function(_, dashboard)
