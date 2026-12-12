@@ -10,6 +10,16 @@ setopt INC_APPEND_HISTORY SHARE_HISTORY HIST_EXPIRE_DUPS_FIRST HIST_IGNORE_DUPS 
 command -v starship >/dev/null && eval "$(starship init zsh)"
 command -v zoxide >/dev/null && eval "$(zoxide init --cmd z zsh)"
 [ -f "@autosuggestions@" ] && source "@autosuggestions@"
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#565f89"
+
+# Emacs keymap, and word-wise deletion like the system shell: Ctrl+Backspace
+# (sent as ^H by most terminals, as a CSI u sequence by Ghostty/kitty) and Ctrl+Delete.
+bindkey -e
+bindkey '^H' backward-kill-word
+bindkey '^[[127;5u' backward-kill-word
+bindkey '^[[3;5~' kill-word
+bindkey '^[[1;5C' forward-word
+bindkey '^[[1;5D' backward-word
 
 autoload -Uz compinit
 _zcd=(~/.zcompdump(Nmh+24))
