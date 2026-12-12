@@ -1,15 +1,14 @@
-# Minimal prompt (directory, git, nix marker, prompt character) in the original
-# config's #D3869B; the branch and git status a shade darker of it (#B5728A) so
-# they read as a step down from the directory; the prompt character the same
-# #D3869B, red after a failed command.
+# Minimal prompt (directory, git, nix marker, prompt character): the directory in
+# the original config's #D3869B, everything else a shade darker of it (#B5728A);
+# the prompt character turns red after a failed command.
 add_newline = false
 command_timeout = 200
 format = "$directory$git_branch$git_status$nix_shell$character"
 
 [character]
-success_symbol = "[❯](#D3869B)"
+success_symbol = "[❯](#B5728A)"
 error_symbol = "[❯](#f7768e)"
-vimcmd_symbol = "[❮](#D3869B)"
+vimcmd_symbol = "[❮](#B5728A)"
 
 [directory]
 truncation_length = 2
@@ -42,7 +41,7 @@ up_to_date = ""
 [nix_shell]
 format = "[$symbol]($style) "
 symbol = ""
-style = "#D3869B"
+style = "#B5728A"
 heuristic = true
 
 [cmd_duration]
