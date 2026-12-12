@@ -138,9 +138,8 @@ return {
       hl.GlanceListFilepath = { fg = c.comment }
       hl.TmuxerArrow = { fg = c.blue, bold = true }
       -- Alpha dashboard
-      -- Logo in the muted violet of the desktop wallpaper's space invader; the tagline
-      -- in the muted text tone.
-      hl.AlphaHeader = { fg = "#403d5c" }
+      -- Start line in the muted text tone.
+      hl.AlphaHeader = { fg = c.comment }
       hl.AlphaTagline = { fg = c.fg_dark }
       hl.AlphaButtons = { fg = c.fg_dark }
       hl.AlphaShortcut = { fg = c.comment, bold = true }
