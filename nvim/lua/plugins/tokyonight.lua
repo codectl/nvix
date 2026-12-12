@@ -161,6 +161,7 @@ return {
     -- the terminal draws outside nvim (Ghostty: cursor-style = underline), since a
     -- shell is always inserting. The terminal supplies the colour.
     vim.opt.guicursor = "n-v-c-o:block-Cursor,i-ci-ve-r-cr:hor20-Cursor"
-    vim.api.nvim_set_hl(0, "Cursor", { bg = "#7aa2f7" })
+    -- Text white, like the terminal's cursor-color: nvim sets the terminal cursor from this.
+    vim.api.nvim_set_hl(0, "Cursor", { bg = "#c0caf5" })
   end,
 }
