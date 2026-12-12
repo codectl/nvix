@@ -155,9 +155,9 @@ return {
   config = function(_, opts)
     require("tokyonight").setup(opts)
     vim.cmd.colorscheme("tokyonight")
-    -- Underline in every mode, the same cursor the terminal draws outside nvim
-    -- (Ghostty: cursor-style = underline); the terminal supplies the colour.
-    vim.opt.guicursor = "a:hor20-Cursor"
+    -- Underline in normal/visual/command like the terminal outside nvim (Ghostty:
+    -- cursor-style = underline), a bar while inserting; the terminal supplies the colour.
+    vim.opt.guicursor = "n-v-c-r-cr-o:hor20-Cursor,i-ci-ve:ver25-Cursor"
     vim.api.nvim_set_hl(0, "Cursor", { bg = "#7aa2f7" })
   end,
 }
