@@ -20,10 +20,8 @@ return {
     on_highlights = function(hl, c)
       hl.LineNr = { fg = c.fg_gutter }
       hl.CursorLineNr = { fg = c.orange, bold = true }
-      -- The transparent setup leaves CursorLine without a background, so the
-      -- current line was unmarked; a band one step above the terminal background
-      -- (#2a2b3e in Ghostty) shows the row while the cursor stays a thin underline.
-      hl.CursorLine = { bg = "#2e3044" }
+      -- No band on the current row; only the line number marks it.
+      hl.CursorLine = { bg = "NONE" }
       hl.Visual = { bg = "#3b4261" }
       hl.Search = { fg = c.bg, bg = c.yellow, bold = true }
       hl.CurSearch = { fg = c.bg, bg = c.orange, bold = true }
