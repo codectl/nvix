@@ -1,47 +1,44 @@
-# Minimal prompt: directory in the muted text tone, git and the nix marker in the
-# comment grey, the prompt character in the text colour (red after a failure).
-# Nothing else is rendered: format lists every module that may appear.
+# The prompt from ~/.config/starship.toml, carried over: one accent, the terminal's
+# cyan (tokyonight storm: #7dcfff), used sparingly. Path plain; repo root, branch,
+# status and the prompt character in cyan; a dim nix marker inside a devShell.
 add_newline = false
 command_timeout = 200
-format = "$directory$git_branch$git_status$nix_shell$character"
+format = "[$directory$git_branch$git_status]($style)$nix_shell$character"
 
 [character]
-success_symbol = "[❯](#c0caf5)"
-error_symbol = "[❯](#f7768e)"
-vimcmd_symbol = "[❮](#c0caf5)"
+error_symbol = "[✗](bold cyan)"
+success_symbol = "[❯](bold cyan)"
+vimcmd_symbol = "[❮](bold cyan)"
 
 [directory]
 truncation_length = 2
 truncation_symbol = "…/"
-style = "#a9b1d6"
-repo_root_style = "#a9b1d6"
+repo_root_style = "bold cyan"
 repo_root_format = "[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) "
-read_only = " "
-read_only_style = "#565f89"
 
 [git_branch]
 format = "[$branch]($style) "
-style = "#565f89"
+style = "italic cyan"
 
 [git_status]
-format = "[$all_status$ahead_behind]($style)"
-style = "#565f89"
-ahead = "⇡${count} "
-behind = "⇣${count} "
-diverged = "⇕⇡${ahead_count}⇣${behind_count} "
-conflicted = "! "
-untracked = "? "
-modified = "* "
-staged = "+ "
-renamed = ""
-deleted = ""
-stashed = ""
-up_to_date = ""
+format     = '[$all_status]($style)'
+style      = "cyan"
+ahead      = "⇡${count} "
+diverged   = "⇕⇡${ahead_count}⇣${behind_count} "
+behind     = "⇣${count} "
+conflicted = " "
+up_to_date = " "
+untracked  = "? "
+modified   = " "
+stashed    = ""
+staged     = ""
+renamed    = ""
+deleted    = ""
 
 [nix_shell]
 format = "[$symbol]($style) "
 symbol = ""
-style = "#565f89"
+style = "dimmed white"
 heuristic = true
 
 [cmd_duration]
