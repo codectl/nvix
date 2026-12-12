@@ -136,12 +136,13 @@ return {
       hl.GlanceListMatch = { fg = c.blue, bg = "#3d59a1", bold = true }
       hl.GlancePreviewMatch = { fg = c.blue, bg = "#3d59a1", bold = true }
       -- Alpha dashboard
-      -- The whole dashboard in the muted violet of the desktop wallpaper's space invader.
-      hl.AlphaHeader = { fg = "#403d5c" }
-      hl.AlphaTagline = { fg = "#403d5c" }
-      hl.AlphaButtons = { fg = "#403d5c" }
-      hl.AlphaShortcut = { fg = "#403d5c", bold = true }
-      hl.AlphaFooter = { fg = "#403d5c" }
+      -- Logo in the palette's string orange (between the old #d4915a and storm's
+      -- #ff9e64), the tagline in the muted text tone.
+      hl.AlphaHeader = { fg = "#f59a5f" }
+      hl.AlphaTagline = { fg = c.fg_dark }
+      hl.AlphaButtons = { fg = c.fg_dark }
+      hl.AlphaShortcut = { fg = c.comment, bold = true }
+      hl.AlphaFooter = { fg = c.comment }
       hl.GlanceListFilepath = { fg = c.comment }
       hl.TmuxerArrow = { fg = c.blue, bold = true }
       hl.GlanceListFilename = { fg = c.fg, bold = true }
