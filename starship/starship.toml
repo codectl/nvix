@@ -1,7 +1,7 @@
 # Minimal prompt in the tokyonight storm palette, matching the nvim/tmux theme:
 # directory, git, a nix marker when inside a devShell, and the prompt character.
 # Nothing else is rendered: format lists every module that may appear.
-add_newline = true
+add_newline = false
 command_timeout = 200
 format = "$directory$git_branch$git_status$nix_shell$character"
 
