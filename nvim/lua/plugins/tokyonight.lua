@@ -135,13 +135,13 @@ return {
       hl.GlancePreviewCursorLine = { bg = "NONE" }
       hl.GlanceListMatch = { fg = c.blue, bg = "#3d59a1", bold = true }
       hl.GlancePreviewMatch = { fg = c.blue, bg = "#3d59a1", bold = true }
-      -- Alpha dashboard, discreet: logo tone-on-tone in the wallpaper invader's violet,
-      -- tagline and shortcuts in storm's own comment grey, buttons in the muted text.
-      hl.AlphaHeader = { fg = "#403d5c" }
-      hl.AlphaTagline = { fg = "#565f89" }
+      -- Alpha dashboard: logo in the muted comment tone, so the start page is quiet;
+      -- tagline and buttons in the muted tones too.
+      hl.AlphaHeader = { fg = c.comment }
+      hl.AlphaTagline = { fg = c.comment }
       hl.AlphaButtons = { fg = c.fg_dark }
-      hl.AlphaShortcut = { fg = "#565f89" }
-      hl.AlphaFooter = { fg = "#565f89" }
+      hl.AlphaShortcut = { fg = c.comment, bold = true }
+      hl.AlphaFooter = { fg = c.comment }
       hl.GlanceListFilepath = { fg = c.comment }
       hl.TmuxerArrow = { fg = c.blue, bold = true }
       hl.GlanceListFilename = { fg = c.fg, bold = true }
