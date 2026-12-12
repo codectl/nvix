@@ -137,13 +137,6 @@ return {
       hl.GlancePreviewMatch = { fg = c.blue, bg = "#3d59a1", bold = true }
       hl.GlanceListFilepath = { fg = c.comment }
       hl.TmuxerArrow = { fg = c.blue, bold = true }
-      -- Alpha dashboard
-      -- Start line in the muted text tone.
-      hl.AlphaHeader = { fg = c.comment }
-      hl.AlphaTagline = { fg = c.fg_dark }
-      hl.AlphaButtons = { fg = c.fg_dark }
-      hl.AlphaShortcut = { fg = c.comment, bold = true }
-      hl.AlphaFooter = { fg = c.comment }
       hl.GlanceListFilename = { fg = c.fg, bold = true }
       hl.GlanceListCount = { fg = c.blue }
       hl.GlanceWinBarFilename = { fg = c.fg, bold = true }
