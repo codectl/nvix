@@ -135,8 +135,11 @@ return {
       hl.GlancePreviewCursorLine = { bg = "NONE" }
       hl.GlanceListMatch = { fg = c.blue, bg = "#3d59a1", bold = true }
       hl.GlancePreviewMatch = { fg = c.blue, bg = "#3d59a1", bold = true }
-      -- Alpha dashboard: logo in the muted comment tone, so the start page is quiet;
-      -- tagline and buttons in the muted tones too.
+      -- Alpha dashboard
+      -- Logo in the palette's string orange (between the old #d4915a and storm's
+      -- #ff9e64), the tagline in the muted text tone.
+      hl.AlphaHeader = { fg = "#f59a5f" }
+      hl.AlphaTagline = { fg = c.fg_dark }
       hl.AlphaButtons = { fg = c.fg_dark }
       hl.AlphaShortcut = { fg = c.comment, bold = true }
       hl.AlphaFooter = { fg = c.comment }
