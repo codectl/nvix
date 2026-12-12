@@ -137,8 +137,6 @@ return {
       hl.GlancePreviewMatch = { fg = c.blue, bg = "#3d59a1", bold = true }
       -- Alpha dashboard: logo in the muted comment tone, so the start page is quiet;
       -- tagline and buttons in the muted tones too.
-      hl.AlphaHeader = { fg = c.comment }
-      hl.AlphaTagline = { fg = c.comment }
       hl.AlphaButtons = { fg = c.fg_dark }
       hl.AlphaShortcut = { fg = c.comment, bold = true }
       hl.AlphaFooter = { fg = c.comment }

@@ -10,19 +10,8 @@ return {
   opts = function()
     local dashboard = require("alpha.themes.dashboard")
 
-    local logo = [[
-                                                     
-              ████ ██████           █████      ██
-             ███████████             █████ 
-             █████████ ███████████████████ ███   ███████████
-            █████████  ███    █████████████ █████ ██████████████
-           █████████ ██████████ █████████ █████ █████ ████ █████
-         ███████████ ███    ███ █████████ █████ █████ ████ █████
-        ██████  █████████████████████ ████ █████ █████ ████ ██████
-
-                              nix only
-     ]]
-    dashboard.section.header.val = vim.split(logo, "\n")
+    -- No logo, no tagline: only the buttons and the footer.
+    dashboard.section.header.val = {}
     dashboard.section.buttons.val = vim.tbl_map(function(btn)
       local button = dashboard.button(btn[1], btn[2] .. " " .. btn[3], btn[4])
       button.opts.hl = "AlphaButtons"
@@ -33,14 +22,9 @@ return {
       { "n", "", "New file", ":ene <BAR> startinsert <CR>" },
       { "r", "", "Recent files", ":Telescope oldfiles <CR>" },
       { "g", "", "Find text", ":Telescope live_grep <CR>" },
-      { "l", "󰒲", "Lazy", ":Lazy<CR>" },
       { "q", "", "Quit", ":qa<CR>" }
     })
 
-    -- logo in AlphaHeader, the "nix only" tagline in AlphaTagline
-    dashboard.section.header.opts.hl = vim.tbl_map(function(line)
-      return { { line:find("nix only") and "AlphaTagline" or "AlphaHeader", 0, -1 } }
-    end, dashboard.section.header.val)
     dashboard.section.buttons.opts.hl = "AlphaButtons"
     dashboard.section.footer.opts.hl = "AlphaFooter"
     dashboard.opts.layout[1].val = 8
