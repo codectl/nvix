@@ -135,6 +135,13 @@ return {
       hl.GlancePreviewCursorLine = { bg = "NONE" }
       hl.GlanceListMatch = { fg = c.blue, bg = "#3d59a1", bold = true }
       hl.GlancePreviewMatch = { fg = c.blue, bg = "#3d59a1", bold = true }
+      -- Alpha dashboard: logo in the palette's purple (the keyword colour, the same
+      -- family as the wallpaper's invader), tagline and buttons in the muted tones.
+      hl.AlphaHeader = { fg = c.purple }
+      hl.AlphaTagline = { fg = c.comment }
+      hl.AlphaButtons = { fg = c.fg_dark }
+      hl.AlphaShortcut = { fg = c.comment, bold = true }
+      hl.AlphaFooter = { fg = c.comment }
       hl.GlanceListFilepath = { fg = c.comment }
       hl.TmuxerArrow = { fg = c.blue, bold = true }
       hl.GlanceListFilename = { fg = c.fg, bold = true }
