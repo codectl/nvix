@@ -1,190 +1,51 @@
-[buf]
-symbol = " "
-style = "fg:#D3869B"
+# Minimal prompt in the tokyonight storm palette, matching the nvim/tmux theme:
+# directory, git, a nix marker when inside a devShell, and the prompt character.
+# Nothing else is rendered: format lists every module that may appear.
+add_newline = true
+command_timeout = 200
+format = "$directory$git_branch$git_status$nix_shell$character"
 
-[c]
-symbol = " "
-style = "fg:#D3869B"
-
-[conda]
-symbol = " "
-style = "fg:#D3869B"
-
-[dart]
-symbol = " "
-style = "fg:#D3869B"
+[character]
+success_symbol = "[❯](#7aa2f7)"
+error_symbol = "[❯](#f7768e)"
+vimcmd_symbol = "[❮](#7aa2f7)"
 
 [directory]
-read_only = " "
-style = "fg:#D3869B"
-
-
-[docker_context]
-symbol = " "
-style = "fg:#D3869B"
-
-[elixir]
-symbol = " "
-style = "fg:#BCBAA0"
-
-[elm]
-symbol = " "
-style = "fg:#BCBAA0"
-
-[fossil_branch]
-symbol = " "
-style = "fg:#A0BCA2"
+truncation_length = 2
+truncation_symbol = "…/"
+style = "#a9b1d6"
+repo_root_style = "bold #c0caf5"
+repo_root_format = "[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) "
+read_only = " "
+read_only_style = "#565f89"
 
 [git_branch]
-symbol = " "
-style = "fg:#BCBAA0"
-
-[golang]
-symbol = " "
-style = "fg:#D3869B"
-
-
-[guix_shell]
-symbol = " "
-style = "fg:#D3869B"
-
-[haskell]
-symbol = " "
-style = "fg:#D3869B"
-
-[haxe]
-symbol = "⌘ "
-style = "fg:#D3869B"
-
-[hg_branch]
-symbol = " "
-style = "fg:#A0BCA2"
-
-[hostname]
-ssh_symbol = " "
-style = "fg:#DFAA520"
+format = "[$branch]($style) "
+style = "#565f89"
 
 [git_status]
-style = "fg:#BCBAA0"
-
-[java]
-symbol = " "
-style = "fg:#D3869B"
-
-[julia]
-symbol = " "
-style = "fg:#D3869B"
-
-[lua]
-symbol = " "
-style = "fg:#D3869B"
-
-[memory_usage]
-symbol = " "
-style = "fg:#BCBAA0"
-
-[meson]
-symbol = "喝 "
-style = "fg:#D3869B"
-
-[nim]
-symbol = " "
-style = "fg:#D3869B"
+format = "[$all_status$ahead_behind]($style)"
+style = "#e0af68"
+ahead = "⇡${count} "
+behind = "⇣${count} "
+diverged = "⇕⇡${ahead_count}⇣${behind_count} "
+conflicted = "! "
+untracked = "? "
+modified = "* "
+staged = "+ "
+renamed = ""
+deleted = ""
+stashed = ""
+up_to_date = ""
 
 [nix_shell]
+format = "[$symbol]($style) "
 symbol = ""
-format = "via [$symbol nix]($style) "
-style = "fg:#D3869B"
+style = "#565f89"
+heuristic = true
 
-[nodejs]
-symbol = " "
-style = "fg:#D3869B"
-
-[os.symbols]
-Alpaquita = " "
-Alpine = " "
-Amazon = " "
-Android = " "
-Arch = " "
-Artix = " "
-CentOS = " "
-Debian = " "
-DragonFly = " "
-Emscripten = " "
-EndeavourOS = " "
-Fedora = " "
-FreeBSD = " "
-Garuda = "﯑ "
-Gentoo = " "
-HardenedBSD = "ﲊ "
-Illumos = " "
-Linux = " "
-Mabox = " "
-Macos = " "
-Manjaro = " "
-Mariner = " "
-MidnightBSD = " "
-Mint = " "
-NetBSD = " "
-NixOS = " "
-OpenBSD = " "
-openSUSE = " "
-OracleLinux = " "
-Pop = " "
-Raspbian = " "
-Redhat = " "
-RedHatEnterprise = " "
-Redox = " "
-Solus = "ﴱ "
-SUSE = " "
-Ubuntu = " "
-Unknown = " "
-Windows = " "
+[cmd_duration]
+disabled = true
 
 [package]
 disabled = true
-
-[pijul_channel]
-symbol = "🪺 "
-style = "fg:#D3869B"
-
-[python]
-symbol = " "
-style = "fg:#D3869B"
-
-[rlang]
-symbol = "ﳒ "
-style = "fg:#D3869B"
-
-[ruby]
-symbol = " "
-style = "fg:#D3869B"
-
-[rust]
-symbol = " "
-style = "fg:#D3869B"
-format = "[$symbol($version )]($style)"
-
-
-[scala]
-symbol = " "
-style = "fg:#D3869B"
-
-[spack]
-symbol = "🅢 "
-style = "fg:#D3869B"
-
-[azure]
-disabled = true
-format = '[ﴃ $subscription]($style) '
-style = "fg:#D3869B"
-
-[terraform]
-format = "via [$symbol]($style) "
-symbol = "󱁢 "
-style = "fg:#D3869B"
-
-
-[cmd_duration]
-format = ""
-style = "fg:#BCBAA0"
