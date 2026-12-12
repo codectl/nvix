@@ -70,8 +70,4 @@ create_autocmd({ "BufRead", "BufNewFile" }, { "*.yaml", "*.yml" }, function()
 
 end)
 
--- Clear cursor line after colorscheme load
-create_autocmd("ColorScheme", "*", function()
-  api.nvim_set_hl(0, 'CursorLine', { bg = 'NONE' })
-end)
 
