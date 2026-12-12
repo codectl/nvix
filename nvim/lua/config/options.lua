@@ -44,7 +44,6 @@ vim.opt.wrap = false                            -- display lines as one long lin
 vim.opt.scrolloff = 8                           -- Makes sure there are always eight lines of context
 vim.opt.sidescrolloff = 8                       -- Makes sure there are always eight lines of context
 vim.opt.laststatus = 3                          -- Always display the status line
-vim.opt.shortmess:append("I")                 -- no intro message on the empty start buffer
 vim.opt.showcmd = false                         -- Don't show the command in the last line
 vim.opt.ruler = false                           -- Don't show the ruler
 vim.opt.guifont = "monospace:h17"               -- the font used in graphical neovim applications
