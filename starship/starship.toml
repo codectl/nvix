@@ -1,14 +1,15 @@
-# Minimal prompt (directory, git, nix marker, prompt character) in the colours of
-# the original config: #D3869B for directory and nix, #BCBAA0 for git, starship's
-# default green/red prompt character.
+# Minimal prompt (directory, git, nix marker, prompt character) in the original
+# config's #D3869B; the branch and git status a shade darker of it (#B5728A) so
+# they read as a step down from the directory; the prompt character the same
+# #D3869B, red after a failed command.
 add_newline = false
 command_timeout = 200
 format = "$directory$git_branch$git_status$nix_shell$character"
 
 [character]
-success_symbol = "[❯](bold green)"
-error_symbol = "[❯](bold red)"
-vimcmd_symbol = "[❮](bold green)"
+success_symbol = "[❯](#D3869B)"
+error_symbol = "[❯](#f7768e)"
+vimcmd_symbol = "[❮](#D3869B)"
 
 [directory]
 truncation_length = 2
@@ -21,11 +22,11 @@ read_only_style = "#D3869B"
 
 [git_branch]
 format = "[$branch]($style) "
-style = "#BCBAA0"
+style = "#B5728A"
 
 [git_status]
 format = "[$all_status$ahead_behind]($style)"
-style = "#BCBAA0"
+style = "#B5728A"
 ahead = "⇡${count} "
 behind = "⇣${count} "
 diverged = "⇕⇡${ahead_count}⇣${behind_count} "
