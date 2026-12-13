@@ -1,14 +1,15 @@
-# Minimal prompt (directory, git, nix marker, prompt character): the directory in
-# the original config's #D3869B, everything else a shade darker of it (#B5728A);
-# the prompt character turns red after a failed command.
+# Minimal prompt (directory, git, nix marker, prompt character) in three clearly
+# stepped shades of the original config's purple: directory light (#D3869B), branch and
+# prompt character mid (#9E5D77), git status and nix marker dark (#6E405A); the prompt
+# character turns red after a failed command.
 add_newline = false
 command_timeout = 200
 format = "$directory$git_branch$git_status$nix_shell$character"
 
 [character]
-success_symbol = "[❯](#B5728A)"
+success_symbol = "[❯](#9E5D77)"
 error_symbol = "[❯](#f7768e)"
-vimcmd_symbol = "[❮](#B5728A)"
+vimcmd_symbol = "[❮](#9E5D77)"
 
 [directory]
 truncation_length = 2
@@ -21,11 +22,11 @@ read_only_style = "#D3869B"
 
 [git_branch]
 format = "[$branch]($style) "
-style = "#B5728A"
+style = "#9E5D77"
 
 [git_status]
 format = "[$all_status$ahead_behind]($style)"
-style = "#B5728A"
+style = "#6E405A"
 ahead = "⇡${count} "
 behind = "⇣${count} "
 diverged = "⇕⇡${ahead_count}⇣${behind_count} "
@@ -41,7 +42,7 @@ up_to_date = ""
 [nix_shell]
 format = "[$symbol]($style) "
 symbol = ""
-style = "#B5728A"
+style = "#6E405A"
 heuristic = true
 
 [cmd_duration]

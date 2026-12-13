@@ -116,7 +116,6 @@ return {
       hl["@lsp.typemod.type.defaultLibrary"] = { link = "@type.builtin" }
       hl["@lsp.typemod.typeAlias.defaultLibrary"] = { link = "@type.builtin" }
       hl["@string.special"] = { fg = c.magenta } -- names-as-strings: terraform block labels, tags
-      hl["@property.yaml"] = { fg = c.fg }       -- yaml only: no blue keys; white keys, values keep the string gold
       -- completion menu (nvim-cmp): no background, selected row by color only
       hl.Pmenu = { bg = "NONE" }
       hl.PmenuSel = { fg = c.blue, bg = "NONE", bold = true }
@@ -136,10 +135,9 @@ return {
       hl.GlanceListMatch = { fg = c.blue, bg = "#3d59a1", bold = true }
       hl.GlancePreviewMatch = { fg = c.blue, bg = "#3d59a1", bold = true }
       -- Alpha dashboard
-      -- Logo in the palette's string orange (between the old #d4915a and storm's
-      -- #ff9e64), the tagline in the muted text tone.
-      hl.AlphaHeader = { fg = "#f59a5f" }
-      hl.AlphaTagline = { fg = c.fg_dark }
+      -- Logo and tagline in the line-number grey: they recede behind the buttons.
+      hl.AlphaHeader = { fg = c.fg_gutter }
+      hl.AlphaTagline = { fg = c.fg_gutter }
       hl.AlphaButtons = { fg = c.fg_dark }
       hl.AlphaShortcut = { fg = c.comment, bold = true }
       hl.AlphaFooter = { fg = c.comment }

@@ -31,6 +31,9 @@ if command -v fzf >/dev/null; then
   export FZF_DEFAULT_COMMAND="fd --hidden --strip-cwd-prefix --exclude .git"
   export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
   export FZF_ALT_C_COMMAND="fd --type d --hidden --strip-cwd-prefix --exclude .git"
+  # Plain, like the tmux tree picker: terminal colours, no background, no lines, no bar; only the
+  # selection and the matched letters in bold blue. Without this fzf draws its khaki/pink 256-colour default.
+  export FZF_DEFAULT_OPTS="--height=31% --layout=reverse --no-separator --no-scrollbar --info=inline-right --pointer='>' --marker='+' --gutter=' ' --color=bw,fg+:#7aa2f7:bold,hl:#7aa2f7:bold,hl+:#7aa2f7:bold,pointer:#7aa2f7"
   _fzf_compgen_path() { fd --hidden --exclude .git . "$1"; }
   _fzf_compgen_dir() { fd --type d --hidden --exclude .git . "$1"; }
 fi
