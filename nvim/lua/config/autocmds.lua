@@ -38,11 +38,11 @@ create_autocmd("FileType", "man", function()
 end)
 
 -- Quickfix window looks like the telescope ivy pickers: same height (ivy_layout.height in
--- plugins/telescope.lua; ivy spends one row on its border and one over the cmdline) and the
--- statusline of the window above it is drawn as the ivy border line instead of the file name
--- (the tabline already shows that).
+-- plugins/telescope.lua; telescope sizes against lines minus tabline and cmdline, and ivy spends
+-- one of its rows on the top rule, which here is the statusline of the window above, drawn as
+-- the ivy border line instead of the file name; the tabline already shows that).
 create_autocmd("FileType", "qf", function()
-  api.nvim_win_set_height(0, math.floor(vim.o.lines * 0.31) - 2)
+  api.nvim_win_set_height(0, math.floor((vim.o.lines - 2) * 0.31) - 1)
 end)
 
 function _G.custom_statusline()
