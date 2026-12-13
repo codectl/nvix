@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/codectl/nvix/compare/v0.1.0...v0.2.0) (2026-12-13)
+
+
+### Features
+
+* several enhancements ([#4](https://github.com/codectl/nvix/issues/4)) ([b4ab8c0](https://github.com/codectl/nvix/commit/b4ab8c034651b835cdcc0721e15cfc5c94baaff5))
+
+
+### Bug Fixes
+
+* stop clearing CursorLine after the colorscheme loads ([6d78f4c](https://github.com/codectl/nvix/commit/6d78f4c0c59ce272646a4c72b4ddcb1afb6224ac))
+
 ## 0.1.0 (2026-11-10)
 
 
