@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/codectl/nvix/compare/v0.2.0...v0.3.0) (2026-12-14)
+
+
+### Features
+
+* small cleanup ([#5](https://github.com/codectl/nvix/issues/5)) ([85617bf](https://github.com/codectl/nvix/commit/85617bfe66a49ff624917fe4aec15bbf51afcfda))
+
 ## [0.2.0](https://github.com/codectl/nvix/compare/v0.1.0...v0.2.0) (2026-12-13)
 
 
