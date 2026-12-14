@@ -170,10 +170,5 @@
           inherit nvim tmux shell;
           default = pkgs.symlinkJoin { name = "nvix"; paths = [ nvim tmux shell ]; meta.mainProgram = "nvim"; };
         });
-
-      apps = forAllSystems (pkgs: {
-        default = { type = "app"; program = nixpkgs.lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.nvim; };
-        tmux = { type = "app"; program = nixpkgs.lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.tmux; };
-      });
     };
 }
