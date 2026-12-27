@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/codectl/nvix/compare/v0.4.0...v0.5.0) (2026-12-27)
+
+
+### Features
+
+* remove dead config and the unused autotag plugin ([#9](https://github.com/codectl/nvix/issues/9)) ([3e32dae](https://github.com/codectl/nvix/commit/3e32daeb1b5c26252e8fa456b277d4b5b0b756db))
+
 ## [0.4.0](https://github.com/codectl/nvix/compare/v0.3.0...v0.4.0) (2026-12-27)
 
 
