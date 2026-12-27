@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/codectl/nvix/compare/v0.3.0...v0.4.0) (2026-12-27)
+
+
+### Features
+
+* neovim 0.13 with native completion, LSP, comments and plugin loader ([#7](https://github.com/codectl/nvix/issues/7)) ([64d92fc](https://github.com/codectl/nvix/commit/64d92fcc5d8441db0597a7e80be191f971bdb07b))
+
 ## [0.3.0](https://github.com/codectl/nvix/compare/v0.2.0...v0.3.0) (2026-12-14)
 
 
