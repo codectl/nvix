@@ -47,7 +47,6 @@
           # nvim/lua/config/plugins.lua. <name> must equal the repo part of the spec ("owner/repo").
           plugins = pkgs.linkFarm "nvix-plugins" (lib.mapAttrs' (name: lib.nameValuePair "pack/nvix/opt/${name}") {
             "alpha-nvim" = vp.alpha-nvim;
-            "fidget.nvim" = vp.fidget-nvim;
             "flash.nvim" = vp.flash-nvim;
             "gitsigns.nvim" = vp.gitsigns-nvim;
             "glance.nvim" = vp.glance-nvim;

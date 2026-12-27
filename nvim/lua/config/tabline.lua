@@ -18,12 +18,30 @@ local function get_filename()
   return name .. modified .. ' '
 end
 
+-- What each language server is busy with (client id → text), shown after its name until it is done.
+local progress = {} ---@type table<integer, string>
+vim.api.nvim_create_autocmd('LspProgress', {
+  callback = function(ev)
+    local value = ev.data.params.value
+    local text = value.kind ~= 'end' and vim.trim((value.title or '') .. ' ' .. (value.message or '')) or nil
+    if text and value.percentage then text = text .. ' ' .. value.percentage .. '%' end
+    progress[ev.data.client_id] = text and text:gsub('%%', '%%%%') -- '%' is special in 'tabline'
+    vim.cmd.redrawtabline()
+  end,
+})
+
+-- Server names appear and disappear with the client, not on the next unrelated redraw.
+vim.api.nvim_create_autocmd({ 'LspAttach', 'LspDetach' }, {
+  callback = vim.schedule_wrap(function() vim.cmd.redrawtabline() end),
+})
+
 local function get_lsp_servers()
   local clients = vim.lsp.get_clients({ bufnr = 0 })
   if #clients == 0 then return '' end
   local names = {}
   for _, client in ipairs(clients) do
-    table.insert(names, client.name)
+    local busy = progress[client.id]
+    table.insert(names, busy and client.name .. ' ' .. busy or client.name)
   end
   return ' ' .. table.concat(names, ', ') .. ' '
 end
