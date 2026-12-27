@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/codectl/nvix/compare/v0.4.0...v0.5.0) (2026-12-27)
+
+
+### Features
+
+* remove dead config and the unused autotag plugin ([#9](https://github.com/codectl/nvix/issues/9)) ([3e32dae](https://github.com/codectl/nvix/commit/3e32daeb1b5c26252e8fa456b277d4b5b0b756db))
+* replacing fidget plugin by going native ([#11](https://github.com/codectl/nvix/issues/11)) ([1d66f9e](https://github.com/codectl/nvix/commit/1d66f9eb8e542ff645056c856adc4fbb23f97ec1))
+
 ## [0.4.0](https://github.com/codectl/nvix/compare/v0.3.0...v0.4.0) (2026-12-27)
 
 
