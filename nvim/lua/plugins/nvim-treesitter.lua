@@ -1,7 +1,6 @@
 return {
   {
     "nvim-treesitter/nvim-treesitter",
-    branch = "main",
     lazy = false,
     config = function()
       -- parsers are precompiled by Nix (flake.nix: treesitter.withPlugins) and live on the rtp
@@ -36,7 +35,6 @@ return {
 
   {
     "nvim-treesitter/nvim-treesitter-textobjects",
-    branch = "main",
     event = { "BufReadPost", "BufNewFile" },
     dependencies = { "nvim-treesitter/nvim-treesitter" },
     config = function()
@@ -61,11 +59,5 @@ return {
       vim.keymap.set({ "n", "x", "o" }, "[M", function() move.goto_previous_end("@function.outer", "textobjects") end)
       vim.keymap.set({ "n", "x", "o" }, "[]", function() move.goto_previous_end("@class.outer", "textobjects") end)
     end,
-  },
-
-  {
-    "windwp/nvim-ts-autotag",
-    event = { "BufReadPost", "BufNewFile" },
-    opts = {},
   },
 }

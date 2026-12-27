@@ -2,8 +2,6 @@ return {
   {
     'nvim-telescope/telescope.nvim',
     cmd = 'Telescope',
-    version = false,
-    lazy = true,
     keys = {
       { "<leader>sf",       "<cmd>Telescope fd<cr>",                        desc = "Telescope: Find Files" },
       { "<leader>sg",       "<cmd>Telescope live_grep<cr>",                 desc = "Telescope: Live Grep" },

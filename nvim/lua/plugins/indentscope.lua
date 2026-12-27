@@ -1,6 +1,5 @@
 return {
   "echasnovski/mini.indentscope",
-  version = false,
   event = { "BufReadPost", "BufNewFile" },
   opts = {
     --symbol = "│",
@@ -8,7 +7,7 @@ return {
   },
   init = function()
     vim.api.nvim_create_autocmd("FileType", {
-      pattern = { "help", "alpha", "dashboard", "neo-tree", "Trouble", "lazy" },
+      pattern = { "help", "alpha", "dashboard", "neo-tree", "Trouble" },
       callback = function()
         vim.b.miniindentscope_disable = true
       end,

@@ -1,9 +1,7 @@
 return {
   "goolord/alpha-nvim",
-  enabled = true,
   event = "VimEnter",
   priority = 50,
-  lazy = true,
   keys = {
     { ";", "<cmd>Alpha<CR>", desc = "Dashboard: Alpha Menu" },
   },
