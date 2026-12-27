@@ -5,8 +5,7 @@ return {
   settings = {
     ["rust-analyzer"] = {
       check = {
-        command = "clippy",
-        extraArgs = { "--all-features" }
+        command = "clippy", -- runs with all features via cargo.allFeatures below
       },
       cargo = {
         loadOutDirsFromCheck = true,

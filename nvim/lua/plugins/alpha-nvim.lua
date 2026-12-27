@@ -33,7 +33,6 @@ return {
       { "n", "", "New file", ":ene <BAR> startinsert <CR>" },
       { "r", "", "Recent files", ":Telescope oldfiles <CR>" },
       { "g", "", "Find text", ":Telescope live_grep <CR>" },
-      { "l", "󰒲", "Lazy", ":Lazy<CR>" },
       { "q", "", "Quit", ":qa<CR>" }
     })
 
@@ -49,14 +48,13 @@ return {
   config = function(_, dashboard)
     require("alpha").setup(dashboard.opts)
     vim.api.nvim_create_autocmd("User", {
-      pattern = "LazyVimStarted",
+      pattern = "NvixStarted",
       callback = function()
-        local lazy_stats = require("lazy.stats").stats()
-        local ms = (math.floor(lazy_stats.startuptime * 100 + 0.5) / 100)
+        local loader = require("config.plugins")
         dashboard.section.footer.val = string.format(
           "Neovim loaded %d plugins in %.2fms",
-          lazy_stats.count,
-          ms
+          vim.tbl_count(loader.plugins),
+          loader.startup_ms
         )
         pcall(vim.cmd.AlphaRedraw)
       end,

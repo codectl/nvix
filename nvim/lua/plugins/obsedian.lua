@@ -756,7 +756,7 @@ return {
       workspaces = WORKSPACES,
       log_level = vim.log.levels.WARN,
       templates = { folder = "templates", date_format = "%Y-%m-%d", time_format = "%H:%M" },
-      completion = { min_chars = 2, use_path_only = true }, -- completion comes from obsidian-ls via cmp-nvim-lsp
+      completion = { min_chars = 2, use_path_only = true }, -- completion comes from obsidian-ls via vim.lsp.completion
       new_notes_location = "current_dir",
       link = { style = "wiki", format = "shortest" },
       note_id_func = function(title)
