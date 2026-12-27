@@ -43,26 +43,19 @@
               paths = [ ts ] ++ ts.dependencies;
             };
 
-          # Directory of <lazy plugin name> → store path. lazy.nvim's `dev.path` points here;
-          # names must equal what lazy derives from the spec ("owner/repo" → "repo").
-          lazyPlugins = pkgs.linkFarm "nvix-lazy-plugins" {
-            "lazy.nvim" = vp.lazy-nvim;
-            "Comment.nvim" = vp.comment-nvim;
+          # A 'packpath' entry: pack/nvix/opt/<name> → store path, loaded on demand with :packadd by
+          # nvim/lua/config/plugins.lua. <name> must equal the repo part of the spec ("owner/repo").
+          plugins = pkgs.linkFarm "nvix-plugins" (lib.mapAttrs' (name: lib.nameValuePair "pack/nvix/opt/${name}") {
             "alpha-nvim" = vp.alpha-nvim;
-            "cmp-nvim-lsp" = vp.cmp-nvim-lsp;
-            "cmp-path" = vp.cmp-path;
             "fidget.nvim" = vp.fidget-nvim;
             "flash.nvim" = vp.flash-nvim;
             "gitsigns.nvim" = vp.gitsigns-nvim;
             "glance.nvim" = vp.glance-nvim;
             "legendary.nvim" = vp.legendary-nvim;
-            "lspkind.nvim" = vp.lspkind-nvim;
             "mini.indentscope" = vp.mini-indentscope;
             "mini.pairs" = vp.mini-pairs;
             "neo-tree.nvim" = vp.neo-tree-nvim;
             "nui.nvim" = vp.nui-nvim;
-            "nvim-cmp" = vp.nvim-cmp;
-            "nvim-lspconfig" = vp.nvim-lspconfig;
             "nvim-surround" = vp.nvim-surround;
             "nvim-treesitter" = treesitter;
             "nvim-treesitter-textobjects" = vp.nvim-treesitter-textobjects;
@@ -83,7 +76,7 @@
             "splitjoin.nvim" = fromInput "splitjoin-nvim";
             "quickr-preview.vim" = fromInput "quickr-preview-vim";
             "vim-maximizer" = fromInput "vim-maximizer";
-          };
+          });
 
           nvimConfig = pkgs.runCommand "nvix-config" { } ''
             cp -r ${./nvim} $out
@@ -101,7 +94,7 @@
               wrapProgram $out/bin/nvim \
                 --set NVIM_APPNAME nvix \
                 --prefix PATH : ${lib.makeBinPath nvimRuntimeDeps} \
-                --add-flags "--cmd 'let g:nvix_plugins = \"${lazyPlugins}\" | let g:nvix_config = \"${nvimConfig}\"'" \
+                --add-flags "--cmd 'let g:nvix_plugins = \"${plugins}\" | let g:nvix_config = \"${nvimConfig}\"'" \
                 --add-flags "--cmd 'set rtp^=${nvimConfig}'" \
                 --add-flags "-u ${nvimConfig}/init.lua"
             '';

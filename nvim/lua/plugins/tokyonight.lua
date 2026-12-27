@@ -116,13 +116,13 @@ return {
       hl["@lsp.typemod.type.defaultLibrary"] = { link = "@type.builtin" }
       hl["@lsp.typemod.typeAlias.defaultLibrary"] = { link = "@type.builtin" }
       hl["@string.special"] = { fg = c.magenta } -- names-as-strings: terraform block labels, tags
-      -- completion menu (nvim-cmp): no background, selected row by color only
+      -- completion menu: no background, selected row by color only
       hl.Pmenu = { bg = "NONE" }
       hl.PmenuSel = { fg = c.blue, bg = "NONE", bold = true }
       hl.PmenuSbar = { bg = "NONE" }
       hl.PmenuThumb = { bg = c.fg_gutter }
-      hl.CmpItemAbbrMatch = { fg = c.blue, bold = true }
-      hl.CmpItemAbbrMatchFuzzy = { fg = c.blue, bold = true }
+      hl.PmenuMatch = { fg = c.blue, bold = true }
+      hl.PmenuMatchSel = { fg = c.blue, bold = true }
       -- Glance (gd/gr/gy/gi)
       hl.GlanceBorderTop = { fg = tmux_line }
       hl.GlanceListBorderBottom = { fg = tmux_line }

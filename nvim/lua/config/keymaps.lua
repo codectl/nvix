@@ -42,5 +42,9 @@ vim.keymap.set("n", "–", "<cmd>vertical resize -10<CR>", opts)
 vim.keymap.set("n", "<Tab>", ":bnext<CR>", opts)
 vim.keymap.set("n", "<S-Tab>", ":bprevious<CR>", opts)
 
+-- Toggle comment via the built-in gc operator (remap: gcc/gc are themselves mappings)
+vim.keymap.set("n", "<leader>c<leader>", "gcc", { remap = true, desc = "Toggle comment" })
+vim.keymap.set("x", "<leader>c<leader>", "gc", { remap = true, desc = "Toggle comment" })
+
 -- Clear search highlight with Esc
 vim.keymap.set("n", "<Esc>", "<cmd>noh<CR><Esc>", { desc = "Clear hlsearch", silent = true })

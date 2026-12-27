@@ -15,9 +15,6 @@ return {
   },
   config = function()
     require("legendary").setup({
-      lazy_nvim = {
-        auto_register = true,
-      },
       include_builtin = false,
       include_legendary_cmds = false,
       select_prompt = "Legendary",
@@ -25,9 +22,6 @@ return {
       sort = {
         most_recent_first = false,
         user_items_first = false,
-      },
-      extensions = {
-        lazy_nvim = true,
       },
       keymaps = {
         {
@@ -42,6 +36,22 @@ return {
             { "<S-j>",       mode = { "v" }, description = "Move selected line down" },
             { "<C-d>",       "<C-d>zz",      description = "Scroll down half page centered" },
             { "<C-u>",       "<C-u>zz",      description = "Scroll up half page centered" },
+          }
+        },
+        {
+          itemgroup = "LSP",
+          description = "LSP and editing keybindings (reference)",
+          keymaps = {
+            { "<leader>c<leader>", mode = { "n", "v" }, description = "Toggle comment" },
+            { "<leader>la",        description = "Code actions" },
+            { "<leader>lA",        mode = { "v" },      description = "Range code actions" },
+            { "<leader>lf",        description = "Format code" },
+            { "<leader>lr",        description = "Rename symbol" },
+            { "<leader>ls",        description = "Signature help" },
+            { "<leader>lR",        description = "Show references (Telescope)" },
+            { "<leader>lw",        description = "Show diagnostics (Telescope)" },
+            { "<leader>lt",        description = "Refactoring options" },
+            { "<C-h>",             mode = { "i" },      description = "Signature help" },
           }
         },
         {
@@ -102,5 +112,14 @@ return {
         }
       },
     })
+
+    -- every plugin key that carries a description (the mappings themselves come from the loader)
+    local keys = {}
+    for _, plugin in pairs(require("config.plugins").plugins) do
+      for _, key in ipairs(plugin.keys or {}) do
+        if key.desc then keys[#keys + 1] = { key[1], mode = key.mode, description = key.desc } end
+      end
+    end
+    require("legendary").keymaps(keys)
   end,
 }
