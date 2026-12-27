@@ -1,5 +1,5 @@
--- Deferred call into the module `config` registers as "obsidian-config": lazy.nvim builds
--- `keys` before the plugin (and telescope) is loaded.
+-- Deferred call into the module `config` registers as "obsidian-config": `keys` is built
+-- before the plugin (and telescope) is loaded.
 local function note_action(name, ...)
   local args = { ... }
   return function()
@@ -10,8 +10,6 @@ end
 
 return {
   "epwalsh/obsidian.nvim",
-  version = "*",
-  lazy = true,
   ft = "markdown",
   dependencies = { "nvim-lua/plenary.nvim" },
   keys = {

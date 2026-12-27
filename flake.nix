@@ -59,7 +59,6 @@
             "nvim-surround" = vp.nvim-surround;
             "nvim-treesitter" = treesitter;
             "nvim-treesitter-textobjects" = vp.nvim-treesitter-textobjects;
-            "nvim-ts-autotag" = vp.nvim-ts-autotag;
             "nvim-web-devicons" = vp.nvim-web-devicons;
             "obsidian.nvim" = vp.obsidian-nvim;
             "plenary.nvim" = vp.plenary-nvim;

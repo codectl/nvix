@@ -1,30 +1,28 @@
 return {
   {
     "lewis6991/gitsigns.nvim",
-    lazy = true,
     event = { "BufReadPre", "BufNewFile" },
     keys = {
       { "<leader>gb", "<cmd>Gitsigns toggle_current_line_blame<CR>", desc = "Gitsigns: Toggle current line blame" },
       { "<leader>gB", "<cmd>Gitsigns blame<CR>",                     desc = "Gitsigns: Show blame buffer" },
     },
     config = function()
-      local icons = require("config.icons")
       require("gitsigns").setup {
         signs = {
           add = {
-            text = icons.ui.BoldLineLeft,
+            text = "▎",
           },
           change = {
-            text = icons.ui.BoldLineLeft,
+            text = "▎",
           },
           delete = {
-            text = icons.ui.Triangle,
+            text = "契",
           },
           topdelete = {
-            text = icons.ui.Triangle,
+            text = "契",
           },
           changedelete = {
-            text = icons.ui.BoldLineLeft,
+            text = "▎",
           },
         },
         signcolumn = true,

@@ -42,7 +42,7 @@ end)
 -- one of its rows on the top rule, which here is the statusline of the window above, drawn as
 -- the ivy border line instead of the file name; the tabline already shows that).
 create_autocmd("FileType", "qf", function()
-  api.nvim_win_set_height(0, math.floor((vim.o.lines - 2) * 0.31) - 1)
+  api.nvim_win_resize(0, -1, math.floor((vim.o.lines - 2) * 0.31) - 1)
 end)
 
 function _G.custom_statusline()
